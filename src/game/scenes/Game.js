@@ -9,6 +9,8 @@ import { preloadLevelArt, buildLevelArt, pieceTexture, sheetTexture, PARALLAX_DE
 import Lighting, { TIME_NAMES, WEATHER_NAMES } from '../systems/Lighting.js';
 import { MOVE } from '../config/movement.js';
 import nivel00 from '../data/levels/nivel00.js';
+import nivel01 from '../data/levels/nivel01.js';
+import { newSave, writeSave } from '../systems/Save.js';
 import { createVignette, createLightRays, createFireflies } from '../ui/fireflies.js';
 import { radialTexture } from '../ui/textures.js';
 import { createOptionList } from '../ui/optionList.js';
@@ -22,7 +24,7 @@ import Journey from '../systems/Journey.js';
 // en capas de profundidad, su título, la pausa, e Inti con su movimiento (Fase 2).
 // Recibe { level, fogata }.
 
-const LEVELS = [nivel00];
+const LEVELS = [nivel00, nivel01];
 const CX = GAME_WIDTH / 2;
 const DEPTH = { HUD: 200, PAUSE: 300 };
 
@@ -102,6 +104,29 @@ export default class Game extends Phaser.Scene {
     this.scene.launch('Talk', { gameScene: this, lines, onDone });
     this.scene.bringToTop('Talk');
     this.scene.pause();
+  }
+
+  /**
+   * Termina el nivel (`levelData.after`): guarda la partida del nivel siguiente (con lo que Inti
+   * lleva) y pasa a la narrativa, al nivel, o, si aún no existe, a «Continuará» y al menú.
+   */
+  endLevel() {
+    if (this.ending) return;
+    this.ending = true;
+    const after = this.levelData.after ?? {};
+    const next = after.level !== undefined && LEVELS[after.level] ? after.level : null;
+    if (next !== null) {
+      const save = newSave(next);
+      save.inventory = { ...save.inventory, ...after.inventory, plantas: { ...after.inventory?.plantas } };
+      writeSave(save);
+    }
+    this.paused = true;
+    this.physics.world.pause();
+    this.player.setEnabled(false);
+    const go = (key, data) => inkTransition(this, { mode: 'cover', duration: 1000, onDone: () => this.scene.start(key, data) });
+    if (next !== null && after.story) go('Intro', { story: after.story });
+    else if (next !== null) go('Game', { level: next, continue: true });
+    else this.showBanner(after.banner ?? 'Continuará…', () => go('Menu', {}));
   }
 
   /** Título breve (p. ej. "Día 1 · La chacra"): aparece arriba y se va; luego `then`. */

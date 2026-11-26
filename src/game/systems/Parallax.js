@@ -19,8 +19,8 @@ export const PARALLAX_DEPTH = Object.freeze({
   NEAR: 40,
   GROUND: 50,
   BEHIND: 51, //      casa, corral, árboles cercanos: detrás de Inti
-  GROUND_LIP: 51.5, // borde de pasto delante de sus bases
   PLAY: 52, //        piezas pisables e interactivas
+  GROUND_LIP: 55.5, // borde de pasto delante de las bases y de los pies de los personajes
   PLAYER: 55,
   WATER: 56, //       el agua tapa los pies al vadear
   FOREGROUND: 70,
@@ -33,7 +33,10 @@ const LAYERS = {
   cercano: { scroll: 0.75, depth: PARALLAX_DEPTH.NEAR, tint: 0xd2d3e6 },
   detras: { scroll: 1, depth: PARALLAX_DEPTH.BEHIND },
   juego: { scroll: 1, depth: PARALLAX_DEPTH.PLAY },
-  orilla: { scroll: 1, depth: PARALLAX_DEPTH.WATER + 1 }, // orillas: tapan los bordes del agua
+  orilla: { scroll: 1, depth: PARALLAX_DEPTH.WATER + 1 },
+  sobreSuelo: { scroll: 1, depth: PARALLAX_DEPTH.GROUND_LIP + 0.1 }, // encima del pasto (la tierra de la chacra)
+  // El bosque oscuro del final: troncos apretados en sombra, entre la capa cercana y el mundo.
+  sombra: { scroll: 0.88, depth: PARALLAX_DEPTH.NEAR + 3, tint: 0x4a3c5c },
   frente: { scroll: 1.25, depth: PARALLAX_DEPTH.FOREGROUND, tint: 0x9a92b8 },
 };
 
@@ -70,6 +73,7 @@ export function buildLevelArt(scene, level) {
     if (piece.solid) solids.push(...pieceSolids(frame, piece, image));
     if (piece.climb) climbs.push(...climbZones(pieceSolids(frame, piece, image)[0]));
   }
+  if (level.darkForest) buildDarkForest(scene, level);
   if (level.front) buildFront(scene, level);
   return { solids, climbs };
 }
@@ -315,7 +319,7 @@ function placePiece(scene, level, piece) {
   }
   const frame = frameInfo(level, sheet, name);
   const layer = LAYERS[piece.layer];
-  const scale = piece.s ?? piece.h / frame.rect[3];
+  const scale = piece.s ?? (piece.w ? piece.w / frame.rect[2] : piece.h / frame.rect[3]);
   const image = scene.add
     .image(piece.x, piece.y, pieceKey(level, sheet, name))
     .setOrigin(0.5, piece.hang ? 0 : 1)
@@ -326,7 +330,24 @@ function placePiece(scene, level, piece) {
   if (layer.tint) image.setTint(layer.tint);
   if (layer.alpha) image.setAlpha(layer.alpha);
   if (piece.name) (scene.namedPieces ??= {})[piece.name] = image; // para cambiarla luego (Journey)
+  // Sombra de contacto: asienta la pieza en el suelo (no parece pegada encima).
+  if (piece.shadow) {
+    const shade = addContactShadow(scene, image.x, level.groundY + 4, image.displayWidth * 0.95, layer.depth - 0.05);
+    image.contactShadow = shade;
+  }
   return { image, frame };
+}
+
+/**
+ * Sombra suave y achatada sobre el suelo, bajo una pieza (casa, chacra, fogata, rocas): sin
+ * ella las cosas parecen pegadas encima del pasto. Devuelve la imagen (para ocultarla con la pieza).
+ */
+export function addContactShadow(scene, x, y, width, depth) {
+  const key = radialTexture(scene, 'sombra-contacto', 64, COLOR.INK, 0.55);
+  return scene.add
+    .image(x, y, key)
+    .setDisplaySize(width, Math.max(18, width * 0.09))
+    .setDepth(depth);
 }
 
 /** Plataformas de una pieza pisable, en coordenadas del mundo. */
@@ -545,7 +566,12 @@ function buildGroundStrip(scene, level) {
   const key = textureKey(level, strip);
   const texture = scene.textures.get(key);
   const { width: W, height: H } = texture.getSourceImage();
-  if (!texture.has('pasto')) texture.add('pasto', 0, 0, lip[0], W, lip[1] - lip[0]);
+  // El pasto, como textura propia (un tileSprite con un frame recortado repite la imagen
+  // entera, no el recorte: así salía una segunda franja de pasto desfasada).
+  const lipKey = `${key}-pasto`;
+  if (!scene.textures.exists(lipKey)) {
+    scene.textures.addCanvas(lipKey, crop(texture.getSourceImage(), [0, lip[0], W, lip[1] - lip[0]]));
+  }
   const top = level.groundY - solidRow * s;
   // En los cortes (no en los extremos del nivel) la tierra se dibuja un poco más allá de la
   // colisión, bajo las orillas, para que el corte recto quede tapado.
@@ -562,7 +588,7 @@ function buildGroundStrip(scene, level) {
       .setDepth(PARALLAX_DEPTH.GROUND);
     // El pasto delantero, solo sobre la parte pisable (no sobresale sobre el agua).
     scene.add
-      .tileSprite(segment.from, top + lip[0] * s, (segment.to - segment.from) / s, lip[1] - lip[0], key, 'pasto')
+      .tileSprite(segment.from, top + lip[0] * s, (segment.to - segment.from) / s, lip[1] - lip[0], lipKey)
       .setOrigin(0, 0)
       .setScale(s)
       .setTilePosition(segment.from / s, 0)
@@ -637,18 +663,55 @@ function buildCreek(scene, level, creek) {
 
 /** Tira de primer plano repetida en espejo a lo ancho de lo que recorre su capa. */
 function buildFront(scene, level) {
-  const { sheet, scroll, s, top } = level.front;
-  const key = cleanSheet(scene, level, sheet); // sin el halo dorado que trae la tira
-  const width = scene.textures.get(key).getSourceImage().width * s;
-  const needed = scroll * (level.width - GAME_WIDTH) + GAME_WIDTH;
-  for (let x = 0, flip = false; x < needed; x += width - 2, flip = !flip) {
+  // Una o varias tiras; cada una va delante de la anterior (la última, la más cercana).
+  const strips = Array.isArray(level.front) ? level.front : [level.front];
+  strips.forEach(({ sheet, scroll, s, top, offset = 0 }, index) => {
+    const key = cleanSheet(scene, level, sheet); // sin halos suaves que traiga la tira
+    const width = scene.textures.get(key).getSourceImage().width * s;
+    const needed = scroll * (level.width - GAME_WIDTH) + GAME_WIDTH;
+    for (let x = -offset, flip = false; x < needed; x += width - 2, flip = !flip) {
+      scene.add
+        .image(x, top, key)
+        .setOrigin(0, 0)
+        .setScale(s)
+        .setFlipX(flip)
+        .setScrollFactor(scroll, 1)
+        .setDepth(PARALLAX_DEPTH.FOREGROUND + index * 0.5);
+    }
+  });
+}
+
+// ---------------------------------------------------------------- bosque oscuro
+
+/**
+ * Penumbra del bosque al final del nivel: un velo violeta oscuro que crece hacia la derecha
+ * detrás del camino (tapa el cielo y las colinas, no a Inti ni al árbol inclinado) y una
+ * niebla baja entre los troncos. Se tiñe con la hora como lo demás.
+ */
+function buildDarkForest(scene, level) {
+  const { from, fade = 700 } = level.darkForest;
+  const to = level.width;
+  const bottom = level.groundY + 10;
+  const shade = scene.add.graphics().setDepth(PARALLAX_DEPTH.NEAR + 2);
+  // Entrada: de transparente a oscuro en `fade` px; después, oscuro parejo.
+  shade.fillGradientStyle(0x150f20, 0x150f20, 0x150f20, 0x150f20, 0, 0.93, 0, 0.93);
+  shade.fillRect(from, 0, fade, bottom);
+  shade.fillStyle(0x150f20, 0.93);
+  shade.fillRect(from + fade, 0, to - from - fade + 200, bottom);
+  // Delante de los troncos oscuros, una segunda penumbra más suave y niebla al pie.
+  const veil = scene.add.graphics().setDepth(PARALLAX_DEPTH.NEAR + 4);
+  veil.fillGradientStyle(0x2a2038, 0x2a2038, 0x2a2038, 0x2a2038, 0, 0.45, 0, 0.45);
+  veil.fillRect(from + 200, 0, fade, bottom);
+  veil.fillStyle(0x2a2038, 0.45);
+  veil.fillRect(from + 200 + fade, 0, to - from - fade, bottom);
+  const key = radialTexture(scene, 'niebla-capas', 160, COLOR.MOON, 0.3);
+  for (let x = from + 300; x < to + 200; x += 260) {
     scene.add
-      .image(x, top, key)
-      .setOrigin(0, 0)
-      .setScale(s)
-      .setFlipX(flip)
-      .setScrollFactor(scroll, 1)
-      .setDepth(PARALLAX_DEPTH.FOREGROUND);
+      .image(x, bottom - 40, key)
+      .setScale(3.2, 0.7)
+      .setAlpha(0.35)
+      .setTint(0x8a7fae)
+      .setDepth(PARALLAX_DEPTH.NEAR + 5);
   }
 }
 

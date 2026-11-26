@@ -29,7 +29,7 @@ export default class Grandma extends Phaser.GameObjects.Sprite {
    */
   constructor(scene, def, groundY, inti) {
     const animated = hasSprites(scene, 'abuelita');
-    super(scene, def.x, groundY, animated ? 'abuelita-espera-1' : '__WHITE');
+    super(scene, def.x, groundY + 14, animated ? 'abuelita-espera-1' : '__WHITE');
     scene.add.existing(this);
     this.def = def;
     this.inti = inti;
@@ -62,6 +62,22 @@ export default class Grandma extends Phaser.GameObjects.Sprite {
     this.staying = x;
     this.goal = x;
     this.pause = 0;
+  }
+
+  /**
+   * Se adelanta a un lugar lejano (p. ej. el filo del bosque): se desvanece y aparece allá, para
+   * no cruzar a pie las quebradas. Se queda en ese lugar como con stay().
+   */
+  goTo(x) {
+    this.stay(x);
+    this.scene.tweens.killTweensOf(this);
+    this.scene.tweens.chain({
+      targets: this,
+      tweens: [
+        { alpha: 0, duration: 600 },
+        { alpha: 1, duration: 600, onStart: () => (this.x = x) },
+      ],
+    });
   }
 
   /** Vuelve a pasear entre la puerta y la fogata. */

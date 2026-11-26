@@ -199,6 +199,7 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
     this.state = STATE.ORDER;
     this.order = { name: order, time: 0, done: false };
     if (order === 'cavar') this.order.spot = this.nearestDigSpot();
+    this.scene.events.emit('yana-order', order); // la historia (Story) lo escucha
   }
 
   runOrder(facts, dt) {
@@ -348,6 +349,7 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
   /** Ondas de sonido que salen del hocico (más adelante espantarán animales). */
   barkWaves() {
     this.pose('atenta', 0.9);
+    this.scene.events.emit('bark', { x: this.x, y: this.y, radius: 420 }); // espanta a los enemigos (Enemies)
     for (let i = 0; i < 3; i += 1) {
       const ring = this.scene.add.circle(this.x + (this.flipX ? -24 : 24), this.y - 40, 16).setStrokeStyle(4, COLOR.CREAM, 0.9);
       ring.setDepth(this.depth + 1);

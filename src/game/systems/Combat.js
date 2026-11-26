@@ -215,6 +215,14 @@ export default class Combat {
       stone.destroy();
     };
     this.scene.physics.add.collider(stone, this.deps.solids, land);
+    // Desde el nivel 1: la piedra también golpea a los enemigos (systems/Enemies.js).
+    if (this.scene.enemyGroup) {
+      this.scene.physics.add.overlap(stone, this.scene.enemyGroup, (_s, enemy) => {
+        if (!stone.active) return;
+        enemy.hit?.(p.x);
+        land();
+      });
+    }
     this.scene.time.delayedCall(3000, land);
     this.scene.events.emit('inventory-changed');
   }

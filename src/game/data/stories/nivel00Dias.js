@@ -5,9 +5,12 @@
 //   talk   → conversación que se muestra al empezar el paso (opcional)
 //   task   → texto de la tarea que se ve en pantalla mientras está pendiente
 //   hint   → lo que dice la abuelita si se le habla durante la tarea
-//   done   → qué la cumple: { event: 'dig' | 'poncho' | 'fogata' | 'pickup', id? , type? }
-//            sin `done`, el paso termina al cerrar la conversación
+//   done   → qué la cumple: { event, id?, type?, … } — los eventos están en systems/Story.js
+//            ('chacra' · 'dig' · 'poncho' · 'fogata' · 'pickup' · 'mount' · 'yana-order' ·
+//            'yana-dig' · 'reach'); sin `done`, el paso termina al cerrar la conversación
 //   grandma→ x adonde camina la abuelita al empezar el paso (se queda ahí)
+//   grandmaGo → x lejana adonde la abuelita se adelanta (se desvanece y aparece allá)
+//   give   → lo que la abuelita le da a Inti al terminar la conversación ({ lena: 1 })
 //   time   → hora a la que pasa el día al empezar el paso ('dia' · 'atardecer' · 'noche')
 //   rainbow→ true: aparece el arcoíris (cuichig) mientras dura el paso
 
@@ -91,5 +94,79 @@ export const DAYS = [
       },
     ],
   },
-  // Días 2 a 5: pasos 7.2 a 7.5 de la Fase 7 (docs/PLAN_DE_FASES.md).
+  {
+    // Paso 7.2. El guion no tiene diálogos para la mañana del corral (escena 1: el corral con
+    // borregos, una vaca y la llama; Yana en la puerta): la abuelita da las tareas con sus
+    // frases sueltas de siempre (objects/Grandma.js). La escena 5 va tal cual del guion. El
+    // guion no tiene cuento para esta noche: el día se cierra junto al fogón, sin cuento.
+    day: 2,
+    title: 'Día 2 · El corral',
+    steps: [
+      {
+        id: 'manana',
+        time: 'dia',
+        grandma: 780, // junto al corral
+        talk: [
+          { text: 'Otra mañana en la casa de arriba. En el corral, los borregos, la vaca y la llama. Yana duerme enroscada en la puerta.' },
+          { speaker: A, text: 'Esa llama es terca como tu abuelo. Háblale bonito y te lleva.' },
+        ],
+      },
+      {
+        id: 'wayra',
+        task: 'Monta a Wayra en el corral (R junto a la llama)',
+        hint: 'Acércate despacito a la Wayra y súbete, guagua (R).',
+        done: { event: 'mount' },
+      },
+      {
+        id: 'yana-oler',
+        talk: [{ speaker: A, text: 'La Yana te sigue a todas partes. Cuídala, que ella también te cuida.' }],
+        task: 'Pide a Yana que olfatee (1)',
+        hint: 'Dile a la Yana que huela (1). Ella sabe dónde hay algo enterrado.',
+        done: { event: 'yana-order', type: 'oler' },
+      },
+      {
+        id: 'yana-cavar',
+        task: 'Lleva a Yana a la tierra blanda, detrás del corral, y pídele que cave (3)',
+        hint: 'Detrás del corral la tierra está blanda. Que la Yana cave ahí (3).',
+        done: { event: 'yana-dig', near: 240, range: 900 },
+      },
+      {
+        id: 'bosque',
+        time: 'atardecer',
+        grandmaGo: 4440, // la abuelita se adelanta al filo del bosque
+        task: 'Ve al filo del bosque y junta leña (E)',
+        hint: 'Ahí, la leña seca, entre los árboles de papel.',
+        done: { event: 'pickup', id: 'lena-bosque' },
+      },
+      {
+        id: 'chuzalongo',
+        talk: [
+          { text: 'El borde de un bosque de árboles retorcidos, de corteza roja que se pela como papel. Adentro, niebla. Killa da unos pasos para entrar, curiosa. La abuelita la llama desde lejos, cargando un atado de leña.' },
+          { speaker: A, text: '¡Killa! Ahí no.' },
+          { speaker: K, text: '¿Por qué, abuelita? Son árboles de papel.' },
+          { speaker: A, text: 'Ahí vive el Chuzalongo. Es chiquito como ustedes, pero viejo como el cerro. Tiene un sombrero grandísimo y los pies al revés.' },
+          { speaker: A, text: 'Le gusta jugar con los guaguas que entran solos: les cambia los caminos de lugar, les hace dar vueltas y vueltas hasta que se hace de noche.' },
+          { speaker: I, text: '¿Y cómo se le gana?' },
+          { text: 'La abuelita le entrega la leña.' },
+          { speaker: A, text: 'No entrando solo.' },
+        ],
+        give: { lena: 1 },
+      },
+      {
+        id: 'volver',
+        grandmaGo: 1700, // vuelve a casa por delante
+        task: 'Vuelve a casa con la leña',
+        hint: 'A la casa, guagua, que ya oscurece.',
+        done: { event: 'reach', to: 1900 },
+      },
+      {
+        id: 'fogon',
+        time: 'noche',
+        task: 'Descansa junto al fogón de la casa (E)',
+        hint: 'Ven al fuego, guagua. Descansa.',
+        done: { event: 'fogata', id: 'fogata-casa', again: true },
+      },
+    ],
+  },
+  // Días 3 a 5: pasos 7.3 a 7.5 de la Fase 7 (docs/PLAN_DE_FASES.md).
 ];

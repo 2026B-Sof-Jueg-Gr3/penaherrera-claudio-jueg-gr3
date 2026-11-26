@@ -17,8 +17,10 @@
 // Cada pieza se coloca por su base (x = centro, y = línea donde se apoya) y su altura en
 // pantalla `h` (o su escala `s`). En las capas de fondo, x está en el espacio de esa capa.
 
+import { DAYS } from '../stories/nivel00Dias.js';
+
 const GROUND_Y = 820;
-const WIDTH = 10240;
+const WIDTH = 10900; // con el tramo final: la barrera de raíces bajo el árbol inclinado
 
 /** Creeks: el agua y su lecho, entre dos tramos de suelo. */
 const CREEKS = [
@@ -51,6 +53,20 @@ function repeatPattern(pattern, { layer, from, to, every, y }) {
 export default {
   id: 0,
   name: 'La casa de arriba',
+
+  /** Los días con la abuelita (Fase 7). Al terminar el último, el nivel termina. */
+  days: DAYS,
+
+  /**
+   * Al terminar: la narrativa «Las malas lunas» (la muerte de la abuelita, los lobos, la fiebre y
+   * los monstruos que se llevan a Killa) y después el nivel 1. Inti lleva el azadón, piedras y
+   * las plantas que juntó en el bosque para Killa.
+   */
+  after: {
+    story: 'malasLunas',
+    level: 1,
+    inventory: { azadon: true, piedras: 3, plantas: { Chuquiragua: 1, Valeriana: 1, Ortiga: 1 } },
+  },
   kit: 'nivel00',
   width: WIDTH,
   groundY: GROUND_Y,
@@ -59,7 +75,8 @@ export default {
   /** Pinturas lejanas, repetidas en espejo a lo largo del nivel. `bottom`: base del contenido. */
   far: [
     { sheet: 'cieloDia', scroll: 0, cover: true },
-    { sheet: 'montanas', frame: 'todo', scroll: 0.08, s: 1.45, bottom: 790, repeat: true },
+    // Panorama (1672 × 941): las cumbres quedan arriba y las lomas bajan detrás de las colinas.
+    { sheet: 'montanas', frame: 'todo', scroll: 0.08, s: 1.05, bottom: 1090, repeat: true },
     { sheet: 'colinas', frame: 'todo', scroll: 0.18, s: 1.65, bottom: 850, repeat: true },
   ],
 
@@ -99,7 +116,7 @@ export default {
       { kind: 'ventana', x: 1168, y: 682, radius: 0.8, needs: 'casa' }, // ventana de abajo
       { kind: 'ventana', x: 1225, y: 700, radius: 0.5, needs: 'casa' }, // farol de la puerta
       { id: 'fogata-casa', kind: 'fogata', x: 1800, y: 790, radius: 1.6, on: false },
-      { id: 'fogata-mirador', kind: 'fogata', x: 10150, y: 790, radius: 1.6, on: false },
+      { id: 'fogata-mirador', kind: 'fogata', x: 10105, y: 790, radius: 1.6, on: false },
     ],
   },
 
@@ -120,6 +137,8 @@ export default {
     { id: 'chuquiragua-2', type: 'planta', name: 'Chuquiragua', piece: 'pajonal.chuquiraguaPequena', x: 7330, h: 70 },
     { id: 'piedra-5', type: 'piedras', piece: 'rocas.piedraC', x: 7480, h: 26 },
     { id: 'chuquiragua-3', type: 'planta', name: 'Chuquiragua', piece: 'pajonal.chuquiraguaPequena', x: 8860, h: 70 },
+    // Día 2: la leña del filo del bosque (al atardecer, con la abuelita).
+    { id: 'lena-bosque', type: 'lena', piece: 'interactivos.lena', x: 4560, h: 46, fromDay: 2 },
     // Leña para la fogata del mirador (antes de subir)
     { id: 'lena-mirador', type: 'lena', piece: 'interactivos.lena', x: 8930, h: 46 },
   ],
@@ -127,7 +146,7 @@ export default {
   /** Fogatas: se prenden con leña y luego sirven para descansar y guardar (mecanicas.md §6). */
   fogatas: [
     { id: 'fogata-casa', x: 1800, h: 64, unlit: 'interactivos.fogataApagada', lit: 'interactivos.fogataLista' },
-    { id: 'fogata-mirador', x: 10150, h: 64, unlit: 'interactivos.fogataApagada', lit: 'interactivos.fogataLista' },
+    { id: 'fogata-mirador', x: 10105, h: 64, unlit: 'interactivos.fogataApagada', lit: 'interactivos.fogataLista' },
   ],
 
   /**
@@ -146,6 +165,12 @@ export default {
    */
   grandma: { x: 1420, from: 1300, to: 1720 },
 
+  /** Raíces trenzadas que cierran el camino al final: tres golpes de azadón las rompen. */
+  barrier: { x: 10300, h: 372, hits: 3, exitX: 10620 }, // bajo la rama del árbol inclinado: la sostiene
+
+  /** Penumbra del bosque al final (desde `from`, se oscurece en `fade` px). */
+  darkForest: { from: 9550, fade: 700 },
+
   /** La chacra: con el azadón dentro de este tramo, Inti afloja la tierra (día 1). */
   chacra: { from: 2010, to: 2630, hits: 3 },
 
@@ -157,6 +182,8 @@ export default {
    * lo que había enterrado. Es también el objetivo del rastro cuando Yana olfatea (orden 1).
    */
   digSpots: [
+    // Detrás del corral: la que Yana cava el día 2 (cerca de la casa, donde se aprende la orden).
+    { x: 240, h: 44, piece: 'interactivos.tierraBlanda', dugPiece: 'interactivos.tierraCavada', item: 'un choclo olvidado' },
     { x: 2800, h: 44, piece: 'interactivos.tierraBlanda', dugPiece: 'interactivos.tierraCavada', item: 'una papa olvidada' },
     { x: 7640, h: 44, piece: 'interactivos.tierraBlanda', dugPiece: 'interactivos.tierraCavada', item: 'una oca escondida' },
   ],
@@ -177,7 +204,13 @@ export default {
    * agua. `top`: altura donde empieza la imagen (1536 × 1024, casi toda vacía): las rocas
    * de los lados suben hasta ≈ 790 y el centro queda abajo, ≈ 1030, sin tapar el camino.
    */
-  front: { sheet: 'frenteTira', scroll: 1.15, s: 0.8, top: 291 },
+  front: [
+    { sheet: 'frenteTira', scroll: 1.15, s: 0.8, top: 291 },
+    // Segunda tira, más cerca y más rápida: rocas, paja y hojas oscuras abajo que tapan las
+    // uniones (la línea donde termina la tierra y los cortes de la primera tira). Desfasada para
+    // que sus uniones no coincidan con las de la primera.
+    { sheet: 'frenteTira2', scroll: 1.3, s: 1.05, top: 132, offset: 640 },
+  ],
 
   /**
    * Piezas. layer: 'medio' (0.45) · 'cercano' (0.75) · 'detras' (con el mundo, detrás de Inti)
@@ -201,7 +234,7 @@ export default {
         ['pajonal.frailejonMediano', 2950, 120],
         ['arboles.polylepisPequeno', 3200, 170],
       ],
-      { layer: 'medio', from: 0, to: 5800, every: 3300, y: 800 },
+      { layer: 'medio', from: 0, to: 6200, every: 3300, y: 800 },
     ),
 
     // ---------- capa cercana (0.75). Recorre 0–8200 de su capa.
@@ -224,19 +257,21 @@ export default {
     { f: 'rocas.lajaA', layer: 'cercano', x: 7400, y: 826, h: 130, flip: true },
     { f: 'arboles.polylepisGrande', layer: 'cercano', x: 7800, y: 826, h: 680 },
     { f: 'arboles.arbolSolitario', layer: 'cercano', x: 8150, y: 822, h: 500 },
+    { f: 'arboles.polylepisMediano', layer: 'cercano', x: 8600, y: 826, h: 460, flip: true },
 
     // ---------- 1 · La casa y 2 · La chacra (con el mundo, detrás de Inti)
     { f: 'pajonal.pajaMediana', layer: 'detras', x: 60, y: 832, h: 70 },
     { f: 'corral.corral', layer: 'detras', x: 560, y: 828, h: 150 },
     { f: 'objetosCasa.costal', layer: 'detras', x: 660, y: 826, h: 62 },
     // La casa: la puerta mide ≈ 1.2 Inti. Su base de piedras se hunde un poco en el pasto.
-    { f: 'casa.casa', layer: 'detras', x: 1150, y: 878, h: 520 },
+    { f: 'casa.casa', layer: 'detras', x: 1150, y: 878, h: 520, shadow: true },
     { f: 'objetosCasa.cantaro', layer: 'detras', x: 1600, y: 826, h: 86 },
     { f: 'objetosCasa.ollas', layer: 'detras', x: 1655, y: 826, h: 44 },
     // La chacra: tierra arada el día 1; desde el día 2 (y en juego libre), con el maíz crecido.
     // `name`: Journey muestra una u otra.
-    { f: 'chacra.chacra', name: 'chacra-tierra', layer: 'detras', x: 2320, y: 856, h: 180 }, //  ≈ 670 px de ancho
-    { f: 'chacraMaiz.chacra', name: 'chacra-maiz', layer: 'detras', x: 2320, y: 856, h: 282 }, // el mismo ancho
+    // Las dos versiones con el mismo ancho y la misma base: la tierra entra en el pasto.
+    { f: 'chacra.chacra', name: 'chacra-tierra', layer: 'sobreSuelo', x: 2320, y: 846, w: 720 },
+    { f: 'chacraMaiz.chacra', name: 'chacra-maiz', layer: 'sobreSuelo', x: 2320, y: 846, w: 720 },
     { f: 'pajonal.pajaGrande', layer: 'detras', x: 3290, y: 832, h: 80 },
 
     // La roca alta (2 Inti) no se salta: se trepa por sus grietas o se empuja la piedra hasta
@@ -265,14 +300,14 @@ export default {
     // ---------- 4 · El filo del bosque
     // El árbol de "Mirar bien" (x 4330) va solo: nada detrás que su copa tape a medias.
     { f: 'pajonal.pajaMediana', layer: 'detras', x: 4640, y: 832, h: 64, flip: true },
-    { f: 'arboles.polylepisMediano', layer: 'detras', x: 4800, y: 846, h: 500, flip: true },
-    { f: 'arboles.polylepisGrande', layer: 'detras', x: 5020, y: 846, h: 700 },
+    { f: 'arboles.polylepisMediano', layer: 'detras', x: 4800, y: 832, h: 500, flip: true },
+    { f: 'arboles.polylepisGrande', layer: 'detras', x: 5020, y: 832, h: 700 },
 
     // ---------- 5 · Las lajas: escalones de ≈ 110 px hasta la roca, y bajada al otro lado.
     { f: 'pajonal.frailejonPequeno', layer: 'detras', x: 5180, y: 832, h: 110 },
     { f: 'rocasPlataformas.bloque', layer: 'juego', x: 5300, y: 836, h: 110, solid: true },
     { f: 'rocasPlataformas.escalon', layer: 'juego', x: 5650, y: 836, h: 260, solid: true }, // dos alturas
-    { f: 'arboles.polylepisPequeno', layer: 'detras', x: 5800, y: 846, h: 360, flip: true },
+    { f: 'arboles.polylepisPequeno', layer: 'detras', x: 5800, y: 832, h: 360, flip: true },
     { f: 'rocasPlataformas.bloque', layer: 'juego', x: 5822, y: 836, h: 100, solid: true }, // escalón entre la laja y la roca: nadie queda atrapado abajo
     { f: 'rocaTrepar.roca', layer: 'juego', x: 5930, y: 832, h: 360, solid: true, climb: true, flip: true }, // cima ≈ 498
     { f: 'pajonal.pajaGrande', layer: 'detras', x: 6240, y: 832, h: 80, flip: true },
@@ -299,14 +334,30 @@ export default {
     { f: 'pajonal.pajaGrande', layer: 'detras', x: 8620, y: 832, h: 80 },
 
     // ---------- 8 · El mirador: lajas hasta lo alto, la fogata y el bosque que cierra el nivel.
-    { f: 'arboles.polylepisMediano', layer: 'detras', x: 8820, y: 846, h: 460 },
+    { f: 'arboles.polylepisMediano', layer: 'detras', x: 8820, y: 832, h: 460 },
     { f: 'suelo.escalon', layer: 'juego', x: 9020, y: 832, h: 60, solid: true }, //          ≈ 780
     { f: 'pajonal.frailejonAlto', layer: 'detras', x: 9400, y: 830, h: 240, flip: true },
     { f: 'rocasPlataformas.escalon', layer: 'juego', x: 9300, y: 836, h: 300, solid: true }, // dos alturas
     { f: 'rocasPlataformas.larga', layer: 'juego', x: 9720, y: 836, h: 320, solid: true }, //   el mirador
     { f: 'rocasPlataformas.bloque', layer: 'juego', x: 10010, y: 836, h: 110, solid: true }, // escalón de vuelta
-    { f: 'objetosCasa.banquito', layer: 'detras', x: 10215, y: 826, h: 50 }, //             para sentarse junto al fuego
-    { f: 'arboles.polylepisGrande', layer: 'detras', x: 10230, y: 846, h: 720, flip: true },
+    // ---------- 9 · El final: el bosque se cierra y oscurece (troncos en sombra detrás del camino).
+    // Capa `sombra` (scroll 0.88): x en el espacio de esa capa; se ven al llegar al final.
+    ...[
+      ['arboles.polylepisGrande', 8420, 760],
+      ['arboles.polylepisMediano', 8640, 600],
+      ['arboles.arbolSolitario', 8860, 540],
+      ['arboles.polylepisGrande', 9080, 800],
+      ['arboles.polylepisMediano', 9300, 640],
+      ['arboles.polylepisGrande', 9520, 780],
+      ['arboles.polylepisPequeno', 9700, 520],
+      ['arboles.polylepisGrande', 9900, 820],
+      ['arboles.polylepisMediano', 10120, 660],
+    ].map(([f, x, h], i) => ({ f, layer: 'sombra', x, y: 836, h, flip: i % 2 === 0 })),
+
+    // ---------- el árbol inclinado sobre el camino y las raíces que lo cierran.
+    // La barrera (Journey) se rompe con tres golpes de azadón; detrás sigue el camino al nivel 1.
+    { f: 'arbolInclinado.arbol', layer: 'detras', x: 10370, y: 834, h: 640 }, // tronco ≈ 10640
+    { f: 'pajonal.frailejonMediano', layer: 'detras', x: 10820, y: 832, h: 200 },
     { f: 'pajonal.pajaMediana', layer: 'detras', x: 10010, y: 832, h: 64 },
   ],
 };

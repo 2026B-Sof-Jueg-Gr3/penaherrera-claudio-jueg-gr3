@@ -24,6 +24,7 @@ import quebrada from '../../../assets/niveles/nivel00/v2/quebrada/n0_quebrada.pn
 import cocinaFondo from '../../../assets/niveles/nivel00/v2/casa/n0_cocina_fondo.png';
 import primerPlano from '../../../assets/niveles/nivel00/v2/primer_plano/n0_primer_plano.png';
 import frenteTira from '../../../assets/niveles/nivel00/v2/primer_plano/n0_frente_tira.webp';
+import frenteTira2 from '../../../assets/niveles/nivel00/v2/primer_plano/n0_frente_tira2.webp';
 // En esta entrega los contenidos llegaron intercambiados: los objetos de la casa (cántaro,
 // costal, banco…) están en n0_cocina_objetos.png y los de la cocina (fogón, telar…) en
 // n0_objetos_casa.png. Aquí se asigna cada hoja por lo que contiene.
@@ -61,11 +62,17 @@ export const SHEETS = Object.fromEntries(
     cocinaObjetos,
     primerPlano,
     frenteTira,
+    frenteTira2,
     casa: prop('casa'),
     corral: prop('corral'),
     chacra: prop('chacra'), //            tierra arada (día 1)
     chacraMaiz: prop('chacra_maiz'), //   la misma chacra con el maíz crecido
     azadon: prop('azadon'), //            el azadón de la abuelita (se recoge)
+    arbolInclinado: prop('arbol_inclinado'), // el polylepis que se dobla sobre el camino, al final
+    barrera1: prop('barrera_1'), //           raíces trenzadas que cierran el camino (entera)
+    barrera2: prop('barrera_2'), //           agrietada
+    barrera3: prop('barrera_3'), //           rompiéndose
+    barrera4: prop('barrera_4'), //           restos en el suelo
   }).filter(([, url]) => Boolean(url)),
 );
 
@@ -84,7 +91,8 @@ export const SHEET_OPTIONS = {
  * aunque la imagen se regenere con otro tamaño.
  */
 export const FRAMES = {
-  montanas: { todo: [0, 584, 1536, 440] },
+  // Panorama nuevo (2026-11-26): Imbabura, Cotacachi nevado y lomas con niebla. Recorte al contenido.
+  montanas: { todo: { auto: true } },
   colinas: { todo: [0, 708, 1536, 316] },
   // Árboles nuevos del autor (2026-11-26): sin niebla pintada; cada uno se separa por sus píxeles.
   arboles: {
@@ -192,6 +200,12 @@ export const FRAMES = {
   chacra: { chacra: { auto: true } },
   chacraMaiz: { chacra: { auto: true } },
   azadon: { azadon: { auto: true } },
+  arbolInclinado: { arbol: { auto: true } },
+  // La barrera de raíces: los 4 cuadros tienen el mismo encuadre (no se recortan al contenido).
+  barrera1: { img: [0, 0, 500, 549] },
+  barrera2: { img: [0, 0, 500, 549] },
+  barrera3: { img: [0, 0, 500, 549] },
+  barrera4: { img: [0, 0, 500, 549] },
   primerPlano: {
     ramaA: [92, 28, 652, 452],
     ramaB: [836, 28, 636, 412],

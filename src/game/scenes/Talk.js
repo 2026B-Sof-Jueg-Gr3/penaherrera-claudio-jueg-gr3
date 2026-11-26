@@ -29,14 +29,12 @@ export default class Talk extends Phaser.Scene {
   create() {
     this.closing = false; // la escena se reutiliza: cada conversación empieza abierta
     this.controls = new InputController(this, { ...MENU_BINDINGS, action: PLAYER_BINDINGS.action, jump: PLAYER_BINDINGS.jump });
-    // Dentro del juego el cuadro va ARRIBA (en la narrativa va abajo): así no tapa a quienes
-    // hablan. Es el mismo cuadro; la cámara de esta escena lo sube.
-    const lift = DIALOG.top - 70;
-    this.cameras.main.setScroll(0, lift);
-    // Un velo suave arriba para que el cuadro se lea sobre cualquier cielo.
+    // El cuadro va ABAJO, en el mismo lugar que en la narrativa (lo pidió el autor).
+    // Un velo suave abajo para que se lea sobre cualquier suelo.
     const veil = this.add.graphics();
-    veil.fillGradientStyle(COLOR.INK, COLOR.INK, COLOR.INK, COLOR.INK, 0.6, 0.6, 0, 0);
-    veil.fillRect(0, lift, GAME_WIDTH, GAME_HEIGHT * 0.45);
+    const veilTop = DIALOG.top - 140;
+    veil.fillGradientStyle(COLOR.INK, COLOR.INK, COLOR.INK, COLOR.INK, 0, 0, 0.6, 0.6);
+    veil.fillRect(0, veilTop, GAME_WIDTH, GAME_HEIGHT - veilTop);
     this.dialog = createDialogBox(this, 10);
     this.index = -1;
     this.next();

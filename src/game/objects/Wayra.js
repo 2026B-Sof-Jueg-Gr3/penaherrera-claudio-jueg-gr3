@@ -358,6 +358,7 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
     this.scene.physics.add.existing(blob);
     blob.body.setVelocity(dir * 700 + this.body.velocity.x, -260).setGravityY(1400).setCircle(8);
     this.scene.time.delayedCall(900, () => blob.destroy());
+    this.scene.events.emit('spit', blob); // aturde a los enemigos que toque (Enemies)
     this.say('*ptuí*');
   }
 

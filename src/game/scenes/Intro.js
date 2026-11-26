@@ -11,6 +11,7 @@ import { createDialogBox, DIALOG, lineStyle } from '../ui/dialogBox.js';
 import { padButton } from '../ui/inputIcons.js';
 import { radialTexture } from '../ui/textures.js';
 import introStory from '../data/stories/intro.js';
+import malasLunasStory from '../data/stories/malasLunas.js';
 
 // Escena de narrativa (flujo.md F-5, intro.md). Cuenta una historia escena por escena:
 // una ilustración a pantalla completa y, encima, el cuadro de diálogo de la referencia del
@@ -18,7 +19,7 @@ import introStory from '../data/stories/intro.js';
 // y las voces de los personajes. Se usa para el prólogo y cada escena no jugable del juego.
 // Recibe { story: 'intro' }; las historias viven en src/game/data/stories/.
 
-const STORIES = { intro: introStory };
+const STORIES = { intro: introStory, malasLunas: malasLunasStory };
 
 const CX = GAME_WIDTH / 2;
 const TEXT_WIDTH = DIALOG.width - DIALOG.padX * 2;

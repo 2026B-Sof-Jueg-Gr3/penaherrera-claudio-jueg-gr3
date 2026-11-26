@@ -92,6 +92,19 @@ const CHARACTERS = {
   },
   // La abuelita, Mama Tránsito (hoja del autor, 2026-11-26): un poco más alta que Inti con su
   // sombrero. Camina de lado (mirando a la derecha); de pie y al hablar mira de frente.
+  // Killa, la hermana (hojas del autor, 2026-11-26): correr (4), de pie, salto, caída y dos
+  // gestos con el bastón (arco de luna y estrellas) para sus interludios.
+  killa: {
+    height: CHARACTER_HEIGHT.KILLA,
+    anims: {
+      espera: { fps: 1, repeat: 0 },
+      correr: { fps: 10, repeat: -1 }, //   también caminar, más lento (timeScale)
+      saltar: { fps: 1, repeat: 0 },
+      caer: { fps: 1, repeat: 0 },
+      magia_arco: { durations: [140, 120, 260, 200], repeat: 0 },
+      magia_estrellas: { durations: [300, 220, 320, 400], repeat: 0 },
+    },
+  },
   abuelita: {
     height: Math.round(CHARACTER_HEIGHT.INTI * 1.1),
     anims: {
@@ -116,6 +129,9 @@ const CHARACTERS = {
     },
   },
 };
+
+/** Píxeles de pantalla que los pies se hunden en el pasto. */
+export const FEET_SINK = 14;
 
 const frameKey = (character, folder, index) => `${character}-${folder}-${index + 1}`;
 
@@ -252,6 +268,8 @@ export function setupCharacterSprite(sprite, character, body) {
   sprite.setOrigin(m.centerX / m.width, m.bottom / m.height).setScale(m.scale);
   const bw = body.width / m.scale;
   const bh = body.height / m.scale;
-  sprite.body.setSize(bw, bh).setOffset(m.centerX - bw / 2, m.bottom - bh);
+  // Los pies se dibujan FEET_SINK px por debajo de donde choca el cuerpo: así pisan dentro del
+  // pasto (o del musgo de las rocas) y no parecen flotar sobre él.
+  sprite.body.setSize(bw, bh).setOffset(m.centerX - bw / 2, m.bottom - bh - FEET_SINK / m.scale);
   return m.scale;
 }

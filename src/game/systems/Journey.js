@@ -2,14 +2,16 @@ import Phaser from 'phaser';
 import { COLOR, CSS } from '../config/palette.js';
 import { textStyle, TEXT_SHADOW } from '../ui/theme.js';
 import { radialTexture } from '../ui/textures.js';
-import { pieceTexture, PARALLAX_DEPTH, creeksOf } from './Parallax.js';
+import { pieceTexture, PARALLAX_DEPTH, creeksOf, addContactShadow } from './Parallax.js';
 import Grandma from '../objects/Grandma.js';
+import Killa from '../objects/Killa.js';
 import Story from './Story.js';
 import { newSave, loadSave, writeSave } from './Save.js';
 import Survival from './Survival.js';
 import Health, { MAX_LIFE } from './Health.js';
 import Interactions from './Interactions.js';
 import Combat from './Combat.js';
+import Enemies from './Enemies.js';
 import ImaginationLens from './ImaginationLens.js';
 
 // El viaje de Inti dentro de un nivel (Fase 5): lo que lleva, lo que recoge, las fogatas
@@ -60,6 +62,7 @@ export default class Journey {
 
     this.interactions = new Interactions(scene, scene.player);
     this.createGrandma();
+    this.createBarrier();
     // Los días con la abuelita (Fase 7). En los saltos de prueba (?nivel=0&x=…) el juego es
     // libre, salvo con &historia=1.
     const free = scene.debug && !scene.debug.story;
@@ -67,7 +70,10 @@ export default class Journey {
     scene.story = this.story;
     if (free) this.inventory.azadon = true; // en las pruebas, con el azadón desde el inicio
     this.showChacra();
-    const onDayEnd = () => this.showChacra();
+    const onDayEnd = () => {
+      this.showChacra();
+      this.createPickups(); // lo que solo aparece desde el día que empieza (fromDay)
+    };
     scene.events.on('story-day-end', onDayEnd);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off('story-day-end', onDayEnd));
     const onStorySaved = () => writeSave(this.snapshot());
@@ -76,6 +82,8 @@ export default class Journey {
     this.lastSafe = { x: scene.player.x, y: scene.player.body.bottom };
     this.createPickups();
     this.createFogatas();
+    this.createEnemies();
+    this.createScentTarget();
     this.restoreDigSpots();
 
     this.combat = new Combat(scene, scene.player, {
@@ -89,7 +97,19 @@ export default class Journey {
         this.onSpotDug(spot);
       },
     });
-    scene.events.on('yana-dug', (spot) => this.onSpotDug(spot));
+    scene.events.on('yana-dug', (spot) => {
+      this.onSpotDug(spot);
+      this.story?.notify('yana-dig', { x: spot.x });
+    });
+    // La historia escucha a Wayra (montar) y las órdenes a Yana (Día 2 · El corral).
+    const onMounted = (mounted) => mounted && this.story?.notify('mount');
+    const onOrder = (order) => this.story?.notify('yana-order', { type: order });
+    scene.events.on('wayra-mounted', onMounted);
+    scene.events.on('yana-order', onOrder);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.events.off('wayra-mounted', onMounted);
+      scene.events.off('yana-order', onOrder);
+    });
 
     this.lens = new ImaginationLens(scene, scene.player, this.level.lens?.strength ?? 0);
     this.createLensPairs();
@@ -101,8 +121,12 @@ export default class Journey {
   // ---------------------------------------------------------------- recoger
 
   createPickups() {
+    this.placedPickups ??= new Set();
     for (const def of this.level.pickups ?? []) {
-      if (this.save.taken.includes(def.id)) continue;
+      if (this.save.taken.includes(def.id) || this.placedPickups.has(def.id)) continue;
+      // `fromDay`: con la historia, aparece desde ese día (sin historia, siempre).
+      if (def.fromDay && this.story && (this.save.story?.day ?? 1) < def.fromDay) continue;
+      this.placedPickups.add(def.id);
       this.addPickup(def);
     }
   }
@@ -153,10 +177,11 @@ export default class Journey {
       const lit = this.save.lit.includes(def.id);
       const ref = pieceTexture(this.scene, this.level, lit ? def.lit : def.unlit);
       const image = this.scene.add
-        .image(def.x, this.level.groundY + 8, ref.key)
+        .image(def.x, this.level.groundY + 16, ref.key) // la base de piedras entra en el pasto
         .setOrigin(0.5, 1)
         .setScale(def.h / ref.frame.rect[3])
         .setDepth(PARALLAX_DEPTH.BEHIND);
+      addContactShadow(this.scene, def.x, this.level.groundY + 4, image.displayWidth * 1.1, PARALLAX_DEPTH.BEHIND - 0.05);
       // `lit` pasa a ser el estado (prendida o no); la pieza encendida queda en litPiece.
       const fogata = { ...def, litPiece: def.lit, image, lit };
       this.scene.lighting?.setLightOn(def.id, lit);
@@ -255,7 +280,7 @@ export default class Journey {
     for (const pair of this.level.lens?.pairs ?? []) {
       const real = pieceTexture(this.scene, this.level, pair.real);
       const story = pieceTexture(this.scene, this.level, pair.story);
-      const y = this.level.groundY + 24; // el tronco entra en el pasto
+      const y = this.level.groundY + 12; // la base queda dentro de la franja de pasto
       const storyImg = this.scene.add
         .image(pair.x, y, story.key)
         .setOrigin(0.5, 1)
@@ -318,6 +343,7 @@ export default class Journey {
     const p = scene.player;
     this.interactions.update();
     this.combat.update(dt);
+    this.enemies?.update(dt);
     this.lens.update(dt);
 
     const nearFire = this.fogatas.some((f) => f.lit && Math.abs(f.x - p.x) < FIRE_RANGE);
@@ -341,9 +367,11 @@ export default class Journey {
     this.updateBreath();
     this.updateHail(dt, nearFire);
     this.updateWater();
+    this.updateExit();
     this.story?.update(dt);
     if (this.grandma) {
       this.grandma.update(dt);
+      this.killa?.update(dt);
       this.grandmaItem.x = this.grandma.x;
       this.grandmaItem.y = this.level.groundY;
     }
@@ -371,12 +399,159 @@ export default class Journey {
 
   // ---------------------------------------------------------------- la abuelita
 
+  // ---------------------------------------------------------------- la barrera del final
+
+  /**
+   * Raíces trenzadas que cierran el camino al final del nivel (cuadros barrera1–4 del autor).
+   * Es sólida; cada golpe de azadón cerca la agrieta y al tercero se rompe en astillas y deja
+   * los restos en el suelo. Pasando más allá de `exitX`, termina el capítulo.
+   */
+  createBarrier() {
+    const def = this.level.barrier;
+    if (!def) return;
+    const scene = this.scene;
+    const frames = [1, 2, 3, 4].map((n) => pieceTexture(scene, this.level, `barrera${n}.img`));
+    if (!scene.textures.exists(frames[0].key)) return; // sin el arte, no hay barrera
+    const scale = def.h / 549;
+    const broken = Boolean(this.save.barrierBroken);
+    this.barrier = scene.add
+      .image(def.x, this.level.groundY + 12, broken ? frames[3].key : frames[0].key)
+      .setOrigin(0.5, 1)
+      .setScale(scale)
+      .setDepth(PARALLAX_DEPTH.PLAY);
+    this.barrierFrames = frames;
+    this.barrierHits = 0;
+    if (!broken) {
+      const w = 150 * scale * 2;
+      const h = def.h - 20;
+      this.barrierBlock = scene.add.rectangle(def.x, this.level.groundY - h / 2, w, h).setVisible(false);
+      scene.solids.add(this.barrierBlock);
+    }
+    const onHit = (hit) => this.hitBarrier(hit);
+    scene.events.on('hoe-hit', onHit);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off('hoe-hit', onHit));
+  }
+
+  hitBarrier(hit) {
+    const def = this.level.barrier;
+    if (!this.barrierBlock || Math.abs(hit.x - def.x) > 150) return;
+    const scene = this.scene;
+    this.barrierHits += 1;
+    scene.cameras.main.shake(120, 0.004);
+    scene.tweens.add({ targets: this.barrier, x: def.x + hit.dir * 6, duration: 50, yoyo: true, repeat: 2 });
+    this.splinters(def.x - hit.dir * 30, this.level.groundY - def.h * 0.45, 6);
+    if (this.barrierHits < (def.hits ?? 3)) {
+      this.barrier.setTexture(this.barrierFrames[1].key);
+      if (this.barrierHits === 1) scene.events.emit('toast', 'Las raíces crujen. Otra vez…');
+      return;
+    }
+    // Se rompe: cuadro de las raíces partiéndose, astillas, y quedan los restos.
+    scene.solids.remove(this.barrierBlock, true, true);
+    this.barrierBlock = null;
+    this.save.barrierBroken = true;
+    this.barrier.setTexture(this.barrierFrames[2].key);
+    this.splinters(def.x, this.level.groundY - def.h * 0.5, 22);
+    scene.time.delayedCall(450, () => this.barrier.setTexture(this.barrierFrames[3].key));
+    scene.events.emit('toast', 'El camino quedó abierto');
+  }
+
+  /** Astillas de madera que saltan. */
+  splinters(x, y, count) {
+    const scene = this.scene;
+    const bits = scene.add.particles(x, y, radialTexture(scene, 'astilla', 6, 0xc9955a, 1), {
+      speedX: { min: -320, max: 320 },
+      speedY: { min: -460, max: -120 },
+      gravityY: 1300,
+      lifespan: 800,
+      scale: { start: 1.2, end: 0.5 },
+      rotate: { min: 0, max: 360 },
+      emitting: false,
+    });
+    bits.setDepth(PARALLAX_DEPTH.PLAYER + 1);
+    bits.explode(count);
+    scene.time.delayedCall(1000, () => bits.destroy());
+  }
+
+  /**
+   * Pasar la barrera rota. Con la historia, solo cuenta cuando la tarea es salir (`exit`): si
+   * no, Inti aún tiene algo que hacer aquí. Sin historia (juego libre), termina el nivel.
+   */
+  updateExit() {
+    const def = this.level.barrier;
+    if (!def || this.exited || !this.save.barrierBroken) return;
+    const p = this.scene.player;
+    if ((p.riding || p).x < def.exitX) return;
+    if (this.story?.active) {
+      if (this.story.wantsExit) {
+        this.exited = true;
+        this.story.notify('exit');
+      } else if (!this.warnedExit) {
+        this.warnedExit = true;
+        this.scene.events.emit('toast', 'Todavía no es hora de irse');
+        this.scene.time.delayedCall(6000, () => (this.warnedExit = false));
+      }
+      return;
+    }
+    this.exited = true;
+    writeSave(this.snapshot());
+    this.scene.endLevel?.();
+  }
+
+  // ---------------------------------------------------------------- enemigos (desde el nivel 1)
+
+  createEnemies() {
+    if (!this.level.enemies?.length) return;
+    const scene = this.scene;
+    this.enemies = new Enemies(scene, this.level, this.save, {
+      onBite: (wolf) => this.onBite(wolf),
+      onPackCleared: (pack) => {
+        scene.events.emit('toast', pack === 'viejo' ? 'El lobo viejo huyó aullando' : 'La manada huyó');
+        this.story?.notify('pack-cleared', { id: pack });
+        writeSave(this.snapshot());
+      },
+    });
+  }
+
+  /** Un lobo muerde: a pie, quita un ovillo; montado, Wayra se asusta y bota a Inti. */
+  onBite(wolf) {
+    const scene = this.scene;
+    const p = scene.player;
+    if (p.riding) {
+      scene.wayra?.dismount();
+      scene.events.emit('toast', 'Wayra se asusta y bota a Inti');
+      return;
+    }
+    scene.events.emit('hurt', { reason: 'lobo', fromX: wolf.x });
+  }
+
+  /**
+   * El rastro de Killa (`level.scent`): cuando Yana olfatea, el hilo morado apunta hacia
+   * adelante, por donde se la llevaron (un tramo, no todo el nivel).
+   */
+  createScentTarget() {
+    const to = this.level.scent?.to;
+    const yana = this.scene.yana;
+    if (to === undefined || !yana) return;
+    const groundY = this.level.groundY;
+    yana.scentTarget = {
+      get x() {
+        return Math.min(yana.x + 1400, to);
+      },
+      y: groundY,
+    };
+  }
+
   createGrandma() {
     const def = this.level.grandma;
     if (!def) return;
     const scene = this.scene;
     this.grandma = new Grandma(scene, def, this.level.groundY, scene.player).setDepth(PARALLAX_DEPTH.PLAYER - 0.6);
     scene.grandma = this.grandma;
+    // Killa anda pegada a la abuelita (si están sus sprites).
+    if (Killa.available(scene)) {
+      this.killa = new Killa(scene, this.grandma, this.level.groundY).setDepth(PARALLAX_DEPTH.PLAYER - 0.7);
+      scene.killa = this.killa;
+    }
     // Hablar: durante una tarea, la abuelita da la pista; si no, una frase suelta.
     this.interactions.add({
       id: 'abuelita',
