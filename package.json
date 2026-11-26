@@ -1,0 +1,20 @@
+{
+  "name": "guagua",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guagua: aventura narrativa de plataformas en 2.5D en el páramo ecuatoriano (Phaser 3).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "5.3.0",
+    "@fontsource/alegreya-sc": "5.3.0",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}

@@ -1,8 +1,18 @@
-# Archivos temporales del sistema y dependencias opcionales de pruebas
+# Dependencias y compilación
 node_modules/
-tests/node_modules/
-tests/*.log
-tests/.cache/
+dist/
+
+# Archivos temporales del sistema
 *.tmp
+*.log
 .DS_Store
 Thumbs.db
+
+# Contexto de trabajo (se queda en el equipo, no se sube al repositorio):
+# herramientas y skills del asistente, documentos de diseño y arte, y las hojas originales
+# de donde se recortaron las piezas del juego.
+.claude/
+.agents/
+docs/
+GUAGUA_DIRECCION_ARTISTICA.md
+src/assets/hojas_originales/
