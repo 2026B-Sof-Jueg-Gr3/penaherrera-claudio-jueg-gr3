@@ -149,8 +149,10 @@ export default class Intro extends Phaser.Scene {
       this.dialog.setVisible(false);
       this.typing = false;
       this.renderTitle(scene);
+      // Avanza sola: a la página siguiente, o termina si el título es la última (como en el
+      // prólogo). Una historia puede empezar con su título («Las malas lunas»).
       this.time.delayedCall(TITLE_PAGE_MS, () => {
-        if (!this.busy) this.finish();
+        if (!this.busy) this.advance();
       });
       return;
     }

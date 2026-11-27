@@ -44,6 +44,9 @@ const CHARACTERS = {
       cavar: { folder: 'trabajar_tierra', durations: [130, 170, 180], repeat: 0 },
       // Espantar: el mismo gesto, más lento y con fuerza (el golpe cae en el segundo cuadro).
       espantar: { folder: 'trabajar_tierra', durations: [200, 220, 220], repeat: 0 },
+      // Agacharse (capítulo 1): inicio, descenso y agachado; se queda en el último cuadro.
+      agacharse: { durations: [60, 70, 80], repeat: 0 },
+      agachado: { folder: 'agacharse', frames: [3], fps: 1, repeat: 0 },
     },
   },
   wayra: {
@@ -149,7 +152,9 @@ export function hasSprites(scene, character) {
 /** En el `preload()` de la escena: todos los cuadros de todos los personajes que haya. */
 export function preloadCharacters(scene) {
   for (const [character, folders] of Object.entries(ART)) {
+    if (!CHARACTERS[character]) continue; // enemigos, Bestia…: los carga spriteSets.js
     for (const [folder, urls] of Object.entries(folders)) {
+      if (folder === 'atlas') continue; // hojas completas: no se usan
       urls.forEach((url, i) => {
         const key = frameKey(character, folder, i);
         if (!scene.textures.exists(key)) scene.load.image(key, url);

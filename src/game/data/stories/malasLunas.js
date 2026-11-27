@@ -3,10 +3,11 @@
 // los antiguos niveles 1, 2 y 3: la muerte de la abuelita, los dos hermanos solos, los lobos,
 // la fiebre de Killa, Inti perdido en el bosque y los monstruos que se la llevan.
 //
-// Lo cuenta Killa ya grande, como el prólogo. Las frases de los personajes vienen del guion
-// (Guagua.docx, escenas 6 a 16); las de Killa narrando y el grito de Inti son nuevas.
-// Mismo formato que intro.js. Ilustraciones: src/assets/narrativa/malas_lunas/<key>.png; mientras
-// no existan, se dibuja el fondo provisional con `mood` y `scene` (ui/backdrop.js).
+// Lo cuenta Killa ya grande, como el prólogo. Las 10 escenas y sus ilustraciones son la
+// propuesta del autor; las frases de los personajes vienen del guion (Guagua.docx, escenas 8 a
+// 12) y lo que narra Killa es nuevo. Mismo formato que intro.js.
+// Ilustraciones: src/assets/narrativa/malas_lunas/malas-01 … malas-10 (.webp); si falta alguna,
+// se dibuja el fondo provisional con `mood` y `scene` (ui/backdrop.js).
 
 import { SPEAKERS } from './intro.js';
 
@@ -25,156 +26,124 @@ const { ABUELITA, INTI, KILLA } = SPEAKERS;
 export default {
   id: 'malasLunas',
 
+  // Las 10 escenas de la propuesta del autor (2026-11-26), cada una con su ilustración:
+  //   1 la despedida de la abuelita · 2 las malas lunas · 3 la última papa
+  //   4 Killa amanece con fiebre · 5 Inti promete volver · 6 las plantas del bosque de papel
+  //   7 la niebla borra el camino · 8 Inti vuelve a la casa · 9 la cama vacía
+  //   10 los monstruos se llevan a Killa
   scenes: [
+    { type: 'title', title: 'GUAGUA', text: 'Las malas lunas' },
     {
-      type: 'title',
-      title: 'GUAGUA',
-      text: 'Las malas lunas',
-    },
-    {
-      // Escena 6: noche de lluvia, los cuentos que dan miedo y la canción de cuna.
+      // 1 · La despedida de la abuelita (escenas 7, 8 y 9 del guion).
       ...image('malas-01'),
-      mood: 'fogon',
-      lines: [
-        { text: 'Esa noche llovió como si el Taita estuviera bravo. Y la abuelita nos contó los cuentos que daban miedo.' },
-        { speaker: ABUELITA, text: 'Y si alguna vez van por la quebrada y oyen llorar a una guagua, no la alcen.' },
-        { speaker: INTI, text: '¿Aunque esté solita?' },
-        { speaker: ABUELITA, text: 'Al Guagua Auca no se le corre detrás. Se le canta, para que se duerma. Y se le deja ir.' },
-        { speaker: ABUELITA, text: 'Y cuando pasa la Caja Ronca, tampoco se mira.' },
-        { speaker: INTI, text: 'Abuelita, eso es mentira.' },
-        { speaker: ABUELITA, text: 'Yo no he dicho que sea verdad. He dicho que no se mira.' },
-        { text: 'Después nos cantó su canción de cuna, bajito, hasta que nos dormimos.' },
-      ],
-    },
-    {
-      // Escena 7: la helada.
-      ...image('malas-02'),
-      mood: 'amanecer',
-      scene: { house: true, denseMist: true },
-      lines: [
-        { text: 'Después vino la helada. La abuelita caminaba cada vez más despacio. Se paraba en la cerca a respirar, y cuando Inti la miraba, ella sonreía para que no se preocupe.' },
-      ],
-    },
-    {
-      // Escena 8: «busquen al de blanco».
-      ...image('malas-03'),
-      mood: 'fogon',
-      lines: [
-        { speaker: ABUELITA, text: 'Inti. Escucha bien, que esto no es cuento.' },
-        { speaker: ABUELITA, text: 'Ustedes saben sembrar. Saben dar de comer a los animales. Saben qué hierba es para el dolor de barriga y cuál es para la fiebre. Con eso se vive aquí arriba.' },
-        { speaker: ABUELITA, text: 'Pero si algo pasa, si un día tienen que bajar, abajo vive gente que ustedes no conocen. Hay cosas que les van a dar miedo.' },
-        { speaker: ABUELITA, text: 'Si un día bajan y tienen miedo, busquen al de blanco.' },
-        { text: 'Esa noche la abuelita cerró los ojos. Afuera, solo el viento.' },
-      ],
-    },
-    {
-      // Escena 9: el entierro y el cóndor.
-      ...image('malas-04'),
       mood: 'dia',
-      scene: { denseMist: true },
       lines: [
-        { text: 'La enterramos junto a la casa, con una cruz de palo y flores de chuquiragua. Muy alto, un cóndor dio una vuelta sobre nosotros.' },
+        { text: 'Ese invierno llegó la helada, y la abuelita se fue apagando despacito. Una noche llamó a mi ñaño a su cama.' },
+        { speaker: ABUELITA, text: 'Ustedes saben sembrar. Saben dar de comer a los animales. Saben qué hierba es para el dolor de barriga y cuál es para la fiebre. Con eso se vive aquí arriba.' },
+        { speaker: ABUELITA, text: 'Si un día bajan y tienen miedo, busquen al de blanco.' },
+        { text: 'Al amanecer ya no respiraba. La abuelita se había muerto.' },
+        { text: 'La enterramos junto a la casa. Yo le puse flores de chuquiragua, e Inti se quedó con su sombrero en las manos. Muy alto, un cóndor dio una vuelta sobre nosotros.' },
         { speaker: KILLA, text: '¿Se la lleva?' },
         { speaker: INTI, text: 'El cóndor lleva a los que se van al otro lado del cerro. Para que no se pierdan.' },
       ],
     },
     {
-      // Escena 10: las malas lunas. Los dos hermanos solos, sobreviviendo.
-      ...image('malas-05'),
-      mood: 'atardecer',
-      scene: { house: true },
-      lines: [
-        { text: 'Desde entonces solo quedamos los dos. Inti hacía todo lo que hacía la abuelita: cavaba la chacra, cuidaba los animales, prendía el fogón.' },
-        { text: 'Pero el páramo nos fue quitando todo. Las papas salían negras, quemadas por la helada. El maíz se pudría en la mazorca. El pasto del corral se secó.' },
-      ],
-    },
-    {
-      // Escena 10: la noche de los lobos.
-      ...image('malas-06'),
-      mood: 'noche',
-      scene: { house: true, denseMist: true },
-      grade: 'noche-niebla',
-      lines: [
-        { text: 'Una noche de niebla llegaron los lobos. Eran sombras con ojos amarillos, muchos ojos. Yana ladraba como loco e Inti salió con una antorcha.' },
-        { text: 'Al amanecer faltaban los borregos. Después se fue la vaca. Después, los cuyes. Al final solo quedaron Wayra en el corral y Yana en la puerta.' },
-        { text: 'Y una papa, que Inti partió a la mitad. Él me dio su mitad cuando creyó que yo no miraba.' },
-      ],
-    },
-    {
-      // Escena 11: la fiebre de Killa.
-      ...image('malas-07'),
+      // 2 · Las malas lunas (escena 10).
+      ...image('malas-02'),
       mood: 'amanecer',
-      scene: { house: true },
       lines: [
+        { text: 'Desde ese día solo quedamos los dos. Mi ñaño tenía diez años, y yo seis.' },
+        { text: 'Inti hacía todo lo que hacía la abuelita: cavaba la chacra, cuidaba los animales, traía leña. Pero la helada quemaba las papas, y salían negras de la tierra.' },
+        { text: 'De noche bajaban los lobos, sombras con ojos amarillos. Se comieron los borregos, después la vaca, después los cuyes. Al final solo quedaron Wayra en el corral y Yana en la puerta.' },
+      ],
+    },
+    {
+      // 3 · La última papa (escena 10).
+      ...image('malas-03'),
+      mood: 'fogon',
+      lines: [
+        { text: 'Una noche solo nos quedaba una papa. Inti la asó en el fogón y la partió a la mitad.' },
+        { text: 'Después me pasó su mitad, despacito, cuando creyó que yo no miraba. Él se quedó con la cáscara, y se la dio a Yana.' },
+      ],
+    },
+    {
+      // 4 · Killa amanece con fiebre (escena 11).
+      ...image('malas-04'),
+      mood: 'amanecer',
+      lines: [
+        { text: 'A la mañana siguiente amanecí temblando. Inti me puso la mano en la frente y la quitó rápido, como si quemara.' },
         { speaker: KILLA, text: 'Ñaño. Tengo frío. Pero también tengo calor.' },
+        { text: 'Me tapó con todas las cobijas, con los pellones y con su poncho. Pero la fiebre no bajaba.' },
+      ],
+    },
+    {
+      // 5 · Inti promete volver (escena 11): por qué sale.
+      ...image('malas-05'),
+      mood: 'amanecer',
+      lines: [
+        { text: 'Buscó los remedios de la abuelita, pero los frascos estaban vacíos.' },
         { speaker: INTI, text: 'Chuquiragua para la fiebre. Valeriana para dormir. Ortiga para la sangre.' },
+        { text: 'Esas plantas crecían al otro lado del bosque de polylepis, donde la abuelita nunca nos dejaba entrar solos. Sin ellas, la fiebre no se iba a ir.' },
         { speaker: INTI, text: 'Ya vengo, ñañita. Antes de que se esconda el sol.' },
         { speaker: KILLA, text: '¿Vas a entrar solo donde el Chuzalongo?' },
         { speaker: INTI, text: 'No voy solo. Voy con Yana.' },
       ],
     },
     {
-      // Escena 12: el bosque de papel.
-      ...image('malas-08'),
+      // 6 · Las plantas del bosque de papel (escena 12).
+      ...image('malas-06'),
       mood: 'dia',
-      scene: { denseMist: true },
       lines: [
-        { text: 'Mi ñaño se puso el poncho rojo de la abuelita, se amarró la waraka a la cintura y entró al bosque de papel. Juntó las plantas. Pero cuando levantó la cabeza, el camino ya no estaba.' },
+        { text: 'El bosque de papel tenía árboles retorcidos, con la corteza roja que se pelaba como papel. Yana olía el camino delante de él.' },
+        { text: 'Entre el musgo, Inti encontró las flores naranjas de la chuquiragua y la valeriana blanca. Las juntó una por una.' },
+      ],
+    },
+    {
+      // 7 · La niebla borra el camino (escena 12).
+      ...image('malas-07'),
+      mood: 'atardecer',
+      lines: [
+        { text: 'Pero cuando levantó la cabeza, el camino ya no estaba. La niebla lo había borrado, y los árboles parecían haberse movido.' },
+        { text: 'Entre los troncos, por un segundo, algo pequeño con un sombrero enorme lo miró. O era una rama.' },
         { speaker: INTI, text: 'Chuzalongo, déjame ir. Mi ñaña está enferma.' },
-        { text: 'Nadie le contestó. Se cayó por una pendiente de musgo, y todo se puso negro.' },
+        { text: 'Nadie le contestó. Dio vueltas y vueltas hasta que se hizo de noche.' },
       ],
     },
     {
-      // Escenas 13 y 14: Killa sola en la puerta.
+      // 8 · Inti vuelve a la casa (nuevo).
+      ...image('malas-08'),
+      mood: 'amanecer',
+      lines: [
+        { text: 'Recién al otro amanecer encontró la salida. Corrió cerro arriba con las plantas apretadas en la mano, y Yana corría delante.' },
+        { text: 'La puerta de la casa estaba abierta. Del techo no salía humo.' },
+      ],
+    },
+    {
+      // 9 · La cama vacía (nuevo).
       ...image('malas-09'),
-      mood: 'noche',
-      scene: { house: true },
+      mood: 'amanecer',
       lines: [
-        { speaker: KILLA, text: 'El Chuzalongo lo está haciendo dar vueltas. Pero mi ñaño es más vivo. Ya mismo viene. Ya mismo.' },
+        { speaker: INTI, text: '¿Killa?' },
+        { text: 'La cama estaba vacía y las cobijas, en el suelo. Las plantas se le resbalaron de la mano.' },
+        { text: 'Yana olfateó el umbral, gruñó bajito, y se quedó mirando el sendero que bajaba del cerro.' },
       ],
     },
     {
-      // Escena 15: los monstruos de cuatro patas.
+      // 10 · Los monstruos se llevan a Killa (nuevo).
       ...image('malas-10'),
-      mood: 'amanecer',
-      scene: { denseMist: true },
+      mood: 'atardecer',
       lines: [
-        { text: 'Me despertó un ruido: clac, clac, clac. Entraron dos monstruos. No tenían cara. Tenían ojos de vidrio y cuatro patas.' },
-        { speaker: KILLA, text: 'Se están disfrazando de gente. Para que no me asuste.' },
-        { speaker: KILLA, text: 'Me están envolviendo. Como la abuelita envolvía el queso en hoja de achira. Para guardarme.' },
-        { text: 'Quise gritar «¡ñaño!», pero solo me salió tos.' },
+        { text: 'Inti salió corriendo. Y desde la ladera los vio: dos monstruos altos que bajaban por el sendero. Tenían ojos de vidrio que brillaban, y caminaban con cuatro patas.' },
+        { text: 'Uno de ellos me llevaba envuelta en una piel dorada. Solo se veía mi chullo rojo.' },
+        { speaker: INTI, text: '¡Killa! ¡KILLA!' },
+        { text: 'El viento se llevó su grito. Los monstruos no se dieron la vuelta, y la niebla se los tragó.' },
+        { text: 'Y mi ñaño, que nunca había bajado del cerro, bajó a buscarme.' },
       ],
     },
-    {
-      // Escena 16: lo que Killa no vio (el jugador sabe la verdad; Inti no).
-      ...image('malas-11'),
-      mood: 'fogon',
-      lines: [
-        { text: 'Lo que yo no vi, me lo contaron muchos años después.' },
-        { speaker: 'Daniela', text: 'Treinta y nueve y medio, por lo menos. Y respira mal.' },
-        { speaker: 'Mateo', text: 'Aquí no hay adultos, Dani. Hace tiempo.' },
-        { speaker: 'Daniela', text: 'No la podemos dejar.' },
-        { text: 'Dejaron una nota en la mesa. Pero en la casa de arriba nadie sabía leer.' },
-      ],
-    },
-    {
-      // Nuevo: Inti los ve llevársela. Desde aquí empieza el nivel 1.
-      ...image('malas-12'),
-      mood: 'amanecer',
-      scene: { valleyLights: true },
-      lines: [
-        { text: 'Mi ñaño despertó con el sol en la cara. Subió al filo del cerro, y desde ahí los vio: dos monstruos que bajaban la montaña, y en sus brazos, envuelta en una piel dorada, iba yo.' },
-        { speaker: INTI, text: '¡Killa!' },
-        { text: 'El viento se llevó su grito. Y mi ñaño, que nunca había bajado del cerro, bajó.' },
-      ],
-    },
-    {
-      type: 'title',
-      title: 'GUAGUA',
-      text: 'Capítulo 1 · Tras los monstruos',
-    },
+    { type: 'title', title: 'GUAGUA', text: 'Capítulo 1 · La Bestia' },
   ],
 
-  // Al terminar: el nivel 1 (la partida ya se guardó al empezar esta narrativa).
-  next: { scene: 'Game', data: { level: 1, continue: true }, fallback: { scene: 'Menu', data: {} } },
+  // Al terminar: el Capítulo 1 · La Bestia, la quebrada por salas (scenes/Quebrada.js), desde la
+  // entrada. La partida ya quedó guardada en el nivel 1 al empezar esta narrativa.
+  next: { scene: 'Quebrada', data: { fresh: true }, fallback: { scene: 'Menu', data: {} } },
 };

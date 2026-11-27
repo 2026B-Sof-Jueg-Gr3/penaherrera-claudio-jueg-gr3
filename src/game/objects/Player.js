@@ -19,6 +19,7 @@ import { hasSprites, setupCharacterSprite, animDuration } from './characterSprit
 const NEVER = -1e9;
 const BODY = { width: 44, height: 104 }; // personajes.md §2: colisión 44 × 104
 const FALL_HURT = 3.5 * CHARACTER_HEIGHT.INTI; // caer más de 3.5 Inti de alto duele (un ovillo)
+const CROUCH = { sx: 1.08, sy: 0.58 }; // agachado: el dibujo (y su cuerpo de choque) se aplasta a poco más de la mitad
 
 /** Dibuja una vez la figura provisional de Inti, al doble de tamaño (se muestra a 0.5). */
 function createProvisionalTexture(scene) {
@@ -149,6 +150,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.climbZones = []; //   zonas de trepar del nivel (las pone la escena)
     this.climbing = null; //   zona en la que está trepando, o null
     this.pushing = 0; //       dirección en que empuja una piedra este paso (la pone la escena)
+    // Capítulo 1 (la quebrada) los activa; en el nivel 0 quedan apagados:
+    this.canCrouch = false; // S en el suelo: agacharse para pasar bajo techos bajos
+    this.crouching = false;
+    this.slide = null; //      { dir, speed }: en la grava se desliza cuesta abajo (la pone la escena)
+    // Cuerpo de pie (en píxeles de la textura), para volver a él al levantarse.
+    this.standBody = { w: this.body.sourceWidth, h: this.body.sourceHeight, ox: this.body.offset.x, oy: this.body.offset.y };
 
     scene.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, this.step, this);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.readInput, this);
@@ -200,6 +207,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       else this.setTexture(poncho ? 'inti-poncho' : 'inti-provisional');
     }
 
+    // --- agacharse (capítulo 1): S en el suelo. Bajo un techo bajo no se puede levantar.
+    this.updateCrouch(onFloor && !poncho && this.canCrouch && this.controls.isDown('down'));
+
     // --- horizontal
     const dir = (this.controls.isDown('right') ? 1 : 0) - (this.controls.isDown('left') ? 1 : 0);
     const keyboardRun = this.controls.keys.run.some((key) => key.isDown);
@@ -210,7 +220,13 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.pushing && dir === this.pushing) target = dir * MOVE.PUSH_SPEED; // empujar es lento
     if (poncho) target *= 0.5;
     if (this.lookingClosely) target = dir * Math.min(Math.abs(target), MOVE.WALK_SPEED * 0.5); // M-5: despacio, sin correr
-    const accel = (dir === 0 ? MOVE.GROUND_DECEL : MOVE.GROUND_ACCEL) * (onFloor ? 1 : MOVE.AIR_CONTROL);
+    if (this.crouching) target = dir * MOVE.WALK_SPEED * 0.65; // agachado: gatea despacio
+    // Grava: se desliza cuesta abajo; empujar hacia abajo acelera, hacia arriba solo frena.
+    if (this.slide) {
+      const s = this.slide;
+      target = s.dir * (s.speed + (dir === s.dir ? 140 : dir === -s.dir ? -260 : 0));
+    }
+    const accel = (dir === 0 && !this.slide ? MOVE.GROUND_DECEL : MOVE.GROUND_ACCEL) * (onFloor ? 1 : MOVE.AIR_CONTROL);
     let vx = body.velocity.x;
     // Tras un salto de pared, 0.15 s sin control lateral para que el impulso lo aleje (skill platformer).
     if (this.tick >= (this.lockSteerUntil ?? 0)) {
@@ -224,7 +240,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (onFloor && vy >= 0) this.lastGroundTick = this.tick;
     const held = this.controls.isDown('jump');
 
-    if (!poncho && this.tick - this.lastPressTick <= MOVE.BUFFER_TICKS && this.tick - this.lastGroundTick <= MOVE.COYOTE_TICKS) {
+    if (!poncho && !this.crouching && this.tick - this.lastPressTick <= MOVE.BUFFER_TICKS && this.tick - this.lastGroundTick <= MOVE.COYOTE_TICKS) {
       vy = MOVE.JUMP_VELOCITY;
       this.lastPressTick = NEVER;
       this.lastGroundTick = NEVER; // sin segundo salto dentro del margen
@@ -260,11 +276,51 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.wasOnFloor = onFloor;
 
     // --- animación según lo que hace
-    if (!onFloor) this.animate(vy < 0 ? 'saltar' : 'caer');
+    if (this.crouching && onFloor) {
+      // Agachado: sus cuadros (inicio, descenso, agachado); gateando, el último cuadro.
+      if (this.animated && !this.anims.isPlaying) this.setTexture('inti-agacharse-3');
+    } else if (!onFloor) this.animate(vy < 0 ? 'saltar' : 'caer');
+    else if (this.slide) this.animate('caer'); // deslizándose: la pose de caída, hasta que haya cuadros propios
     else if (Math.abs(body.velocity.x) > 30 && dir !== 0) {
       const pushing = this.pushing && dir === this.pushing;
       this.animate(this.running ? 'correr' : 'caminar', pushing || poncho ? 0.6 : 1);
     } else this.animate(poncho ? 'poncho' : 'espera');
+  }
+
+  /**
+   * Agacharse: con los cuadros del autor (agacharse: inicio, descenso, agachado); sin ellos, el
+   * dibujo provisional se aplasta. El cuerpo de choque baja a poco más de la mitad, con los pies
+   * donde están. Al soltar S solo se levanta si no hay techo encima.
+   */
+  updateCrouch(want) {
+    const body = this.body;
+    const sb = this.standBody;
+    const art = this.animated && this.scene.anims.exists('inti-agacharse');
+    if (want === this.crouching) {
+      if (this.crouching && !art) this.setScale(this.baseScale * CROUCH.sx, this.baseScale * CROUCH.sy);
+      return;
+    }
+    if (want) {
+      this.crouching = true;
+      this.squashTween?.stop();
+      this.setScale(this.baseScale);
+      const h = sb.h * CROUCH.sy;
+      body.setSize(sb.w, h, false).setOffset(sb.ox, sb.oy + (sb.h - h));
+      if (art) {
+        this.action = null;
+        this.still = false;
+        this.play('inti-agacharse');
+      } else this.setScale(this.baseScale * CROUCH.sx, this.baseScale * CROUCH.sy);
+      return;
+    }
+    // ¿Cabe de pie? Se mira si alguna roca ocupa el espacio de la cabeza.
+    const extra = body.height / CROUCH.sy - body.height;
+    const hits = this.scene.physics.overlapRect(body.x + 2, body.y - extra, body.width - 4, extra - 2, false, true);
+    if (hits.some((b) => b.checkCollision.down)) return; // techo bajo: sigue agachado
+    this.crouching = false;
+    body.setSize(sb.w, sb.h, false).setOffset(sb.ox, sb.oy);
+    this.setScale(this.baseScale);
+    if (art) this.play('inti-espera');
   }
 
   /**

@@ -16,6 +16,7 @@ import { radialTexture } from '../ui/textures.js';
 import { createOptionList } from '../ui/optionList.js';
 import Player from '../objects/Player.js';
 import { preloadCharacters } from '../objects/characterSprites.js';
+import { preloadIntiAttacks } from '../objects/intiAttacks.js';
 import Yana from '../objects/Yana.js';
 import Wayra from '../objects/Wayra.js';
 import Journey from '../systems/Journey.js';
@@ -64,6 +65,9 @@ export default class Game extends Phaser.Scene {
   create() {
     this.paused = false;
     this.busy = true;
+    // La escena se reutiliza entre partidas: lo de la vez anterior no debe quedar marcado
+    // (si no, al pasar las raíces por segunda vez el nivel no termina ni sale la narrativa).
+    this.ending = false;
     this.controls = new InputController(this, { ...MENU_BINDINGS, pause: PLAYER_BINDINGS.pause, bag: PLAYER_BINDINGS.bag });
 
     this.createWorld();
@@ -160,6 +164,7 @@ export default class Game extends Phaser.Scene {
   preload() {
     preloadLevelArt(this, this.levelData);
     preloadCharacters(this); // Fase 6: sprites animados de Inti, Yana y Wayra
+    preloadIntiAttacks(this); // los golpes del azadón en ocho direcciones
   }
 
   createWorld() {

@@ -463,7 +463,14 @@ function climbZones({ x, y, w, h }) {
 export function pieceTexture(scene, level, ref) {
   registerFrames(scene, level);
   const [sheet, name] = ref.split('.');
-  return { key: pieceKey(level, sheet, name), frame: frameInfo(level, sheet, name) };
+  const key = pieceKey(level, sheet, name);
+  const frame = frameInfo(level, sheet, name);
+  // Recorte `auto` cuya pieza ya existe (p. ej. tras recargar el código): su medida es la de la pieza.
+  if (frame?.auto && !frame.rect && scene.textures.exists(key)) {
+    const img = scene.textures.get(key).getSourceImage();
+    frame.rect = [0, 0, img.width, img.height];
+  }
+  return { key, frame };
 }
 
 // ---------------------------------------------------------------- fondo lejano

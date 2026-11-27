@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COLOR } from '../config/palette.js';
 import { radialTexture } from '../ui/textures.js';
 
-// Las sombras de ojos amarillos (nivel 1 · Tras los monstruos): los lobos de páramo, como los
+// Las sombras de ojos amarillos (nivel 1 · La Bestia): los lobos de páramo, como los
 // ve Inti. No mueren: tienen VALOR en vez de vida (docs/guion_cambio_niveles_1_2.md §5). Cada
 // golpe se lo baja; sin valor, huyen aullando y no vuelven.
 //

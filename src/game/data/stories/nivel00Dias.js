@@ -166,7 +166,16 @@ export const DAYS = [
         hint: 'Ven al fuego, guagua. Descansa.',
         done: { event: 'fogata', id: 'fogata-casa', again: true },
       },
+      {
+        // Cierre del nivel 0: romper las raíces del final y seguir el camino. Al pasarlas se
+        // cuenta la narrativa «Las malas lunas» y empieza el nivel 1 (level.after).
+        id: 'raices',
+        talk: [{ text: 'Esa noche Inti no podía dormir. Al final del camino, las raíces del árbol viejo cerraban el paso, y del otro lado soplaba un viento que olía a lejos.' }],
+        task: 'Rompe las raíces al final del camino y sigue adelante (J)',
+        hint: 'Mañana será otro día, guagua.',
+        done: { event: 'exit' },
+      },
     ],
   },
-  // Días 3 a 5: pasos 7.3 a 7.5 de la Fase 7 (docs/PLAN_DE_FASES.md).
+  // Días 3 a 5: se cuentan en la narrativa «Las malas lunas» (data/stories/malasLunas.js).
 ];

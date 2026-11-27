@@ -133,6 +133,11 @@ export default class Journey {
 
   addPickup(def) {
     const { key, frame } = pieceTexture(this.scene, this.level, def.piece);
+    // Si la imagen no cargó (p. ej. se cortó el servidor), el objeto no aparece, pero el nivel sigue.
+    if (!frame?.rect || !this.scene.textures.exists(key)) {
+      if (import.meta.env.DEV) console.warn(`[Journey] Falta la imagen de ${def.piece}: no se pone ${def.id}.`);
+      return;
+    }
     const image = this.scene.add
       .image(def.x, this.level.groundY + 8, key)
       .setOrigin(0.5, 1)

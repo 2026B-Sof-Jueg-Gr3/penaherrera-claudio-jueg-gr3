@@ -1,4 +1,5 @@
-// Nivel 1 · Tras los monstruos (docs/guion_cambio_niveles_1_2.md §4). PROVISIONAL: mientras
+// Nivel 1 · La Bestia (docs/guion_cambio_niveles_1_2.md §4). Empieza justo después de la
+// narrativa «Las malas lunas»: Inti acaba de ver a los monstruos llevarse a Killa. PROVISIONAL: mientras
 // llega el arte del nivel 1, se juega sobre el mismo escenario del nivel 0 (la casa, ahora
 // vacía, el bosque, las lajas, el puente, el pajonal y el bosque del final), de la mañana a la
 // noche, con las primeras peleas del juego contra las sombras de ojos amarillos (los lobos).
@@ -17,11 +18,10 @@ const DAYS = [
     steps: [
       {
         id: 'casa-vacia',
-        time: 'dia',
+        time: 'atardecer',
         talk: [
-          { text: 'La casa estaba vacía. El fogón, frío. En la mesa, bajo una piedra, una hoja llena de rayas.' },
-          { speaker: I, text: 'Rayas de monstruo.' },
-          { text: 'En el barro de la puerta había huellas grandes, y al lado, agujeritos, como de patas delgadas. Cuatro patas.' },
+          { text: 'Los monstruos ya no se veían. En el barro del sendero quedaban sus huellas: unas grandes, y al lado, agujeritos, como de patas delgadas. Cuatro patas.' },
+          { speaker: I, text: 'Te voy a encontrar, ñañita.' },
           { speaker: I, text: 'Yana. Busca a Killa.' },
         ],
         task: 'Pide a Yana que huela el rastro de Killa (1)',
@@ -80,7 +80,7 @@ const DAYS = [
 export default {
   ...nivel00,
   id: 1,
-  name: 'Tras los monstruos',
+  name: 'La Bestia',
   days: DAYS,
 
   // Sin la abuelita: ya no está.

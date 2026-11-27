@@ -3,6 +3,9 @@ import { CSS } from '../config/palette.js';
 import { textStyle, TEXT_SHADOW } from '../ui/theme.js';
 import { PARALLAX_DEPTH } from './Parallax.js';
 import Lobo from '../objects/Lobo.js';
+import SombraPajonal from '../objects/SombraPajonal.js';
+import AleteoGrieta from '../objects/AleteoGrieta.js';
+import RodadorPiedra from '../objects/RodadorPiedra.js';
 
 // Los enemigos de un nivel (desde el nivel 1). Lee `level.enemies`, crea cada uno y le hace
 // llegar los golpes y sustos del juego:
@@ -11,8 +14,26 @@ import Lobo from '../objects/Lobo.js';
 //   'scare'    golpe al suelo con el azadón         → aturde
 //   'bark'     Yana ladra (orden 2)                 → aturde, sin bajar valor
 //   'spit'     Wayra escupe                         → aturde más rato, sin bajar valor
-// Solo andan de noche. Cuando huyen todos los de una manada, la historia lo sabe
-// ('pack-cleared') y la manada no vuelve (se guarda en save.packsCleared).
+// En el nivel 1 provisional solo andan de noche; donde no hay luz del día (la quebrada), siempre.
+// Cuando huyen todos los de una manada, la historia lo sabe ('pack-cleared') y la manada no
+// vuelve (se guarda en save.packsCleared).
+//
+// Clases (los tres enemigos del capítulo 1, diseño del autor):
+//   sombra   Sombra del Pajonal (objects/SombraPajonal.js); con `boss`, la Sombra vieja
+//   aleteo   Aleteo de la Grieta (objects/AleteoGrieta.js): cuelga de la pared y se lanza
+//   rodador  Rodador de Piedra (objects/RodadorPiedra.js): rueda cuesta abajo (`dir`)
+//   lobo, loboViejo: los del nivel 1 provisional (objects/Lobo.js)
+// Cada definición: { kind, x, y?, from?, to?, dir?, boss?, pack? }.
+
+/** Crea el enemigo de cada clase; `y` es su suelo (o su sitio en la pared, el aleteo). */
+function makeEnemy(scene, def, y) {
+  if (def.kind === 'sombra') return new SombraPajonal(scene, def, y);
+  if (def.kind === 'aleteo') return new AleteoGrieta(scene, { ...def, y });
+  if (def.kind === 'rodador') return new RodadorPiedra(scene, def, y);
+  return new Lobo(scene, def, y);
+}
+
+const FLYING = new Set(['aleteo']);
 
 const HOE_REACH = 150;
 const TURN_MS = 2200; // entre un salto de la manada y el siguiente
@@ -34,20 +55,25 @@ export default class Enemies {
     this.list = (level.enemies ?? [])
       .filter((def) => !save.packsCleared.includes(def.pack))
       .map((def) => {
-        const wolf = new Lobo(scene, def, level.groundY).setDepth(PARALLAX_DEPTH.PLAYER - 0.4);
+        const wolf = makeEnemy(scene, def, def.y ?? level.groundY).setDepth(PARALLAX_DEPTH.PLAYER - 0.4);
         this.group.add(wolf);
-        wolf.body.setGravityY(2600); // el grupo no le quita la gravedad propia
+        // El grupo reinicia la gravedad del cuerpo: se le vuelve a poner a los que caminan.
+        if (!FLYING.has(def.kind)) wolf.body.setGravityY(2600);
         wolf.onBite = (w) => hooks.onBite(w);
         wolf.onFled = (w) => this.onFled(w);
         return wolf;
       });
-    if (scene.solids) scene.physics.add.collider(this.group, scene.solids);
+    if (scene.solids) scene.physics.add.collider(this.group, scene.solids, null, (enemy) => !FLYING.has(enemy.def.kind));
 
     const on = (event, fn) => {
       scene.events.on(event, fn);
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(event, fn));
     };
-    on('hoe-hit', (hit) => this.near(hit.x, HOE_REACH, 160, hit.y).forEach((w) => w.hit(scene.player.x)));
+    on('hoe-hit', (hit) => {
+      const struck = this.near(hit.x, HOE_REACH, 160, hit.y);
+      struck.forEach((w) => w.hit(scene.player.x));
+      if (struck.length) hit.landed = true; // Combat: rebote del golpe hacia abajo en el aire
+    });
     on('scare', (s) => this.near(s.x, s.radius).forEach((w) => w.scare(s.x, 1.6)));
     on('bark', (b) => this.near(b.x, b.radius).forEach((w) => w.scare(b.x, 1.4, 0))); // solo aturde
 
@@ -63,7 +89,7 @@ export default class Enemies {
 
   /** Los que están despiertos a menos de `rx` (y `ry` en alto) de x. */
   near(x, rx, ry = Infinity, y = null) {
-    return this.list.filter((w) => w.awake && !w.fled && Math.abs(w.x - x) < rx && (y === null || Math.abs(w.y - 40 - y) < ry));
+    return this.list.filter((w) => w.awake && !w.fled && Math.abs(w.x - x) < rx && (y === null || Math.abs(w.body.center.y - y) < ry));
   }
 
   /** Una piedra lanzada tocó a un lobo (Combat la conecta con el grupo). */
@@ -94,7 +120,7 @@ export default class Enemies {
   /** Cada fotograma: despiertan de noche y siguen a Inti (o a la llama, si va montado). */
   update(dt) {
     const scene = this.scene;
-    const night = scene.lighting?.time === 'noche';
+    const night = scene.lighting ? scene.lighting.time === 'noche' : true;
     const p = scene.player;
     const fires = (scene.journey?.fogatas ?? []).filter((f) => f.lit).map((f) => f.x);
     // Turno de ataque (skill game-ai, "attack token"): de una manada salta uno a la vez, y

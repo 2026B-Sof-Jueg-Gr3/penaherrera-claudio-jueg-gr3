@@ -71,6 +71,14 @@ export default class Menu extends Phaser.Scene {
       });
       return;
     }
+    // Solo en desarrollo: ?sala=04 abre el capítulo 1 (la quebrada, por salas) en esa sala;
+    // ?sala=nueva empieza la prueba desde la entrada, sin lo guardado.
+    if (import.meta.env.DEV && params.has('sala') && !this.registry.get('debugJumped')) {
+      this.registry.set('debugJumped', true);
+      const sala = params.get('sala');
+      this.scene.start('Quebrada', sala === 'nueva' ? { fresh: true } : { room: sala.padStart(2, '0') });
+      return;
+    }
     this.options = ALL_OPTIONS.filter((option) => !option.visible || option.visible());
     this.view = VIEW.MENU;
     this.busy = true; // hasta que termine la entrada de tinta
@@ -297,7 +305,9 @@ export default class Menu extends Phaser.Scene {
     if (option.id === 'continue') {
       const save = loadSave();
       this.busy = true;
-      inkTransition(this, { mode: 'cover', duration: 500, onDone: () => this.scene.start('Game', { level: save?.level ?? 0, continue: true }) });
+      // Desde el capítulo 1, la partida sigue en la quebrada (por salas), donde quedó Inti.
+      const go = (save?.level ?? 0) >= 1 ? () => this.scene.start('Quebrada', {}) : () => this.scene.start('Game', { level: save?.level ?? 0, continue: true });
+      inkTransition(this, { mode: 'cover', duration: 500, onDone: go });
       return;
     }
     // Nueva partida con un viaje guardado: se pide confirmar (flujo.md §3).

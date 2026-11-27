@@ -1,16 +1,23 @@
 import Phaser from 'phaser';
 import { COLOR } from '../config/palette.js';
 import { radialTexture } from '../ui/textures.js';
+import { DIRS, ATTACK_DURATIONS, attackAnims, hasIntiAttacks } from '../objects/intiAttacks.js';
 
 // Acciones de Inti hacia el mundo (mecanicas.md §2, adaptación de la waraka al azadón):
 //   J            golpe de azadón: rompe y activa; sobre tierra blanda, cava.
-//   S + J        golpe al suelo: una onda que espanta animales (evento 'scare').
+//   W / S + J    el golpe va hacia arriba o hacia abajo; con A o D, en diagonal (ocho direcciones,
+//                en el suelo y en el aire, con los cuadros del autor y su efecto).
+//   S + J        en el suelo: golpe al suelo, una onda que espanta animales (evento 'scare').
+//                En el aire: golpe hacia abajo; si da en un enemigo, Inti rebota (como en
+//                Hollow Knight) y puede seguir saltando sobre él.
 //   mantener K   apuntar una piedra (W/S cambian el ángulo, el arco crece); soltar la lanza.
 // Nada se derrota a golpes (mecanicas.md §1): los golpes rompen cosas o asustan.
 //
 // El azadón es PROVISIONAL (mango de madera y hoja ancha y plana, guía de arte §6).
 
 const HOE_REACH = 90;
+const ATTACK_REACH = 105; // px desde el centro de Inti hasta donde llega el golpe dirigido
+const POGO_SPEED = -820; //  rebote del golpe hacia abajo en el aire
 const THROW = { minSpeed: 520, maxSpeed: 1250, gravity: 2200, chargeTime: 0.8, minAngle: 15, maxAngle: 70 };
 
 function createHoeTexture(scene) {
@@ -45,6 +52,25 @@ export default class Combat {
     createHoeTexture(scene);
     this.hoe = scene.add.image(0, 0, 'azadon').setOrigin(0.05, 0.3).setVisible(false).setDepth(player.depth + 1);
     this.aimDots = scene.add.graphics().setDepth(player.depth + 2);
+    // El ataque dirigido: el dibujo de Inti golpeando y el efecto, encima de Inti mientras dura.
+    this.attackArt = hasIntiAttacks() && player.animated;
+    if (this.attackArt) {
+      this.attackSprite = scene.add.sprite(0, 0, '__WHITE').setVisible(false);
+      this.attackFx = scene.add.sprite(0, 0, '__WHITE').setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
+    }
+  }
+
+  /** Dirección del golpe según lo que se mantiene: W/S (arriba, abajo) y A/D (diagonal). */
+  attackDirection() {
+    const c = this.player.controls;
+    const up = c.isDown('up');
+    const down = c.isDown('down');
+    const h = (c.isDown('right') ? 1 : 0) - (c.isDown('left') ? 1 : 0);
+    const side = h || (this.player.flipX ? -1 : 1);
+    const lr = side > 0 ? 'derecha' : 'izquierda';
+    if (up) return h ? `arriba_${lr}` : 'arriba';
+    if (down) return h ? `abajo_${lr}` : 'abajo';
+    return lr;
   }
 
   /** Cada fotograma. */
@@ -66,10 +92,77 @@ export default class Combat {
         this.scene.time.delayedCall(2500, () => (this.warnedNoHoe = false));
       }
     } else if (c.justPressed('hoe') && this.busy === 0 && !this.aiming) {
-      if (c.isDown('down')) this.groundStrike();
-      else this.swing();
+      const onFloor = p.body.blocked.down || p.body.touching.down;
+      const dir = this.attackDirection();
+      if (onFloor && dir === 'abajo') this.groundStrike();
+      else if (!this.attackArt || (onFloor && (dir === 'derecha' || dir === 'izquierda') && this.wantsToDig())) this.swing();
+      else this.directedAttack(onFloor ? 'suelo' : 'aire', dir);
     }
+    this.followAttack();
     this.updateThrow(dt);
+  }
+
+  /** ¿Delante hay tierra blanda o la chacra? Entonces el golpe es cavar (nivel 0). */
+  wantsToDig() {
+    const p = this.player;
+    const dir = p.flipX ? -1 : 1;
+    const spot = this.deps.digSpots.some((s) => !s.dug && Math.abs(s.x - (p.x + dir * 50)) < HOE_REACH);
+    const chacra = this.deps.chacra;
+    return spot || Boolean(chacra && p.x > chacra.from && p.x < chacra.to);
+  }
+
+  /**
+   * Golpe en una de las ocho direcciones, con el dibujo del autor. El golpe llega al empezar el
+   * segundo cuadro: ahí se avisa 'hoe-hit' en el punto que alcanza. En el aire, hacia abajo, si
+   * dio en algo (un enemigo marca `landed`), Inti rebota.
+   */
+  directedAttack(place, dir) {
+    const p = this.player;
+    const art = attackAnims(this.scene, place, dir) ?? attackAnims(this.scene, 'suelo', dir);
+    if (!art) {
+      this.swing();
+      return;
+    }
+    const total = ATTACK_DURATIONS.reduce((a, b) => a + b, 0) / 1000;
+    this.busy = total * 0.85;
+    this.showAttack(art, dir);
+    const [vx, vy] = DIRS[dir];
+    this.scene.time.delayedCall(ATTACK_DURATIONS[0], () => {
+      const cy = p.body.center.y;
+      const hit = { x: p.x + vx * ATTACK_REACH, y: cy + vy * ATTACK_REACH, dir: vx === 0 ? (p.flipX ? -1 : 1) : Math.sign(vx), vertical: vy, landed: false };
+      this.scene.events.emit('hoe-hit', hit);
+      if (hit.landed) {
+        this.scene.cameras.main.shake(70, 0.003);
+        if (place === 'aire' && vy > 0) p.body.setVelocityY(POGO_SPEED); // rebote sobre el enemigo
+      }
+    });
+  }
+
+  /** Pone el dibujo del ataque (y su efecto) en lugar de Inti mientras dura. */
+  showAttack(art, dir) {
+    const p = this.player;
+    const flip = (dir === 'arriba' || dir === 'abajo') && p.flipX; // los laterales y diagonales ya vienen dibujados a cada lado
+    for (const [sprite, key] of [[this.attackSprite, art.person], [this.attackFx, art.fx]]) {
+      sprite.setOrigin(flip ? 1 - art.originX : art.originX, art.originY).setScale(art.scale).setFlipX(flip).setVisible(true).setDepth(p.depth + (sprite === this.attackFx ? 2 : 1));
+      sprite.play(key);
+    }
+    this.attackSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.endAttack());
+    p.setVisible(false);
+    this.attacking = true;
+    this.followAttack();
+  }
+
+  followAttack() {
+    if (!this.attacking) return;
+    const p = this.player;
+    for (const sprite of [this.attackSprite, this.attackFx]) sprite.setPosition(p.x, p.y).setAlpha(p.alpha);
+  }
+
+  endAttack() {
+    this.attacking = false;
+    this.attackSprite?.setVisible(false);
+    this.attackFx?.setVisible(false);
+    this.player.setVisible(true);
   }
 
   // ---------------------------------------------------------------- azadón
@@ -107,10 +200,12 @@ export default class Combat {
   groundStrike() {
     const p = this.player;
     const dir = p.flipX ? -1 : 1;
-    const animated = p.playAction('espantar');
+    const art = this.attackArt ? attackAnims(this.scene, 'suelo', 'abajo') : null;
+    if (art) this.showAttack(art, 'abajo');
+    const animated = art ? ATTACK_DURATIONS[0] / 1000 + 0.12 : p.playAction('espantar');
     this.busy = Math.max(0.6, animated);
     if (!animated) this.showHoe(dir, -150, 60, 260);
-    this.scene.time.delayedCall(animated ? 330 : 200, () => {
+    this.scene.time.delayedCall(art ? ATTACK_DURATIONS[0] : animated ? 330 : 200, () => {
       this.dirt(p.x + dir * 70, p.body.bottom);
       this.scene.cameras.main.shake(140, 0.004);
       const ring = this.scene.add.ellipse(p.x + dir * 70, p.body.bottom - 6, 40, 14).setStrokeStyle(4, COLOR.CREAM, 0.9);
