@@ -10,7 +10,8 @@ import { zoneOf, intiInZone, keepInside } from './territorio.js';
 // él. Mientras Inti no entra, hace su vida: pasea, se sienta a descansar o se echa a dormir.
 // Dormida, solo despierta si Inti se le acerca mucho o le pega (se le puede pasar de largo).
 //
-// Ataque (solo con Inti dentro del territorio): la hierba se agita y se agacha (el aviso); luego
+// Ataque (solo con Inti dentro del territorio): se agacha (el aviso; sin el pasto dibujado que
+// salía delante, quitado a pedido del autor); luego
 // se lanza en LÍNEA RECTA, rasante: Inti puede saltarla y golpearla cuando aterriza, o tirarle una
 // piedra mientras prepara el salto. Si Inti sale del territorio, se queda en el borde mirándolo y
 // vuelve a lo suyo. No muere: tiene VALOR; sin valor, huye. No se acerca al fuego.
@@ -36,8 +37,9 @@ const STATE = {
 const CALM = new Set([STATE.PASEA, STATE.DESCANSA, STATE.DUERME]);
 
 const KINDS = {
-  sombra: { scale: 1, valor: 3, walk: 70, speed: 280, dash: 760, dashTime: 0.55, windup: 0.6, rest: 0.9, wakeRadius: 300 },
-  vieja: { scale: 1.6, valor: 9, walk: 60, speed: 320, dash: 900, dashTime: 0.6, windup: 0.5, rest: 0.7, wakeRadius: 420 },
+  // Más valor y menos respiro entre embestidas (pedido del autor: atacaban muy lento y eran débiles).
+  sombra: { scale: 1, valor: 5, walk: 70, speed: 320, dash: 800, dashTime: 0.5, windup: 0.4, rest: 0.45, wakeRadius: 320 },
+  vieja: { scale: 1.6, valor: 14, walk: 60, speed: 360, dash: 940, dashTime: 0.55, windup: 0.35, rest: 0.4, wakeRadius: 440 },
 };
 const GRAVITY = 2600;
 const FIRE_FEAR = 300;
@@ -85,20 +87,9 @@ function createTexture(scene) {
   g.destroy();
 }
 
-/** Mechones de pasto que se agitan delante de la sombra (el aviso). */
-function createGrassTexture(scene) {
-  if (scene.textures.exists('pasto-mechon')) return;
-  const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  g.fillStyle(0xb39a55, 1);
-  for (let i = 0; i < 7; i += 1) g.fillTriangle(6 + i * 14, 60, 12 + i * 14 + (i % 2 ? 6 : -4), 4 + (i % 3) * 8, 18 + i * 14, 60);
-  g.generateTexture('pasto-mechon', 110, 60);
-  g.destroy();
-}
-
 export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, def, groundY) {
     createTexture(scene);
-    createGrassTexture(scene);
     super(scene, def.x, groundY, 'sombra-pajonal');
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -119,8 +110,6 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
     for (const dx of [0, 12]) this.eyes.add(scene.add.image(dx, 0, eye).setBlendMode(Phaser.BlendModes.ADD));
     this.eyes.noLight = true;
     this.eyes.setVisible(!this.art);
-    // El pasto que se agita en el aviso.
-    this.grass = scene.add.image(def.x, groundY + 4, 'pasto-mechon').setOrigin(0.5, 1).setScale(1.4 * this.kind.scale, 1.2 * this.kind.scale).setVisible(false);
     // Empieza haciendo su vida: unas duermen, otras pasean.
     this.calm(def.duerme ?? Math.random() < 0.4 ? STATE.DUERME : STATE.PASEA);
     this.setActiveWolf(false);
@@ -217,7 +206,6 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
     const inside = intiInZone(this.zone, t);
     const onFloor = this.body.blocked.down || this.body.touching.down;
     this.timer -= dt;
-    this.grass.setVisible(this.state === STATE.AVISO).setPosition(this.x + face * 50 * k.scale, this.body.bottom + 4);
 
     if (this.state === STATE.HUYE) {
       this.body.setVelocityX(this.fleeDir * 600);
@@ -284,10 +272,9 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
         this.walk(Math.sign(dx), k.speed);
         break;
       case STATE.AVISO:
-        // La hierba se agita y la sombra se agacha: va a lanzarse.
+        // La sombra se agacha: va a lanzarse.
         this.walk(0, 0);
         if (!this.art) this.setScale(k.scale * 1.1, k.scale * 0.8);
-        this.grass.setAngle(Math.sin(this.scene.time.now / 35) * 10);
         if (this.timer <= 0) {
           if (!this.art) this.setScale(k.scale);
           this.body.setVelocity((this.flipX ? -1 : 1) * k.dash, -160); // recta y rasante: se puede saltar
@@ -360,7 +347,6 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
 
   destroy(fromScene) {
     this.eyes?.destroy();
-    this.grass?.destroy();
     super.destroy(fromScene);
   }
 }

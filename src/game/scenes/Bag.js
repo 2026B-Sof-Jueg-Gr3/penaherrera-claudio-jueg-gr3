@@ -12,7 +12,8 @@ import { pieceTexture } from '../systems/Parallax.js';
 // juego, que queda en pausa debajo. Misma estética que la pausa y los créditos: el juego
 // oscurecido de fondo, título dorado con separador de rombo, textos crema.
 //
-// Datos de entrada: { gameScene } (la escena Game, que lleva el inventario y el nivel).
+// Datos de entrada: { gameScene } (la escena Game o la quebrada, que llevan el inventario y
+// `levelData`, el kit de dibujos de donde salen los íconos).
 
 const CX = GAME_WIDTH / 2;
 const GRID = { x: 820, y: 330, cols: 4, rows: 2, size: 150, gap: 28 };
@@ -36,11 +37,24 @@ const ITEMS = {
     piece: 'interactivos.lena',
     text: 'Leña seca. Con ella se prende una fogata para calentarse, descansar y guardar.',
   },
+  comida: {
+    name: 'Comida',
+    piece: 'objetosCasa.canasta',
+    text: 'Papas y mortiño del camino. Inti las come al recogerlas: cada una enrolla un ovillo.',
+  },
 };
 const PLANTS = {
   Chuquiragua: {
     piece: 'pajonal.chuquiraguaPequena',
-    text: 'La flor naranja del páramo. La abuelita decía que es buena contra el frío del cuerpo.',
+    text: 'La flor naranja del páramo. Para la fiebre de Killa: la abuelita decía que baja el calor del cuerpo.',
+  },
+  Valeriana: {
+    piece: 'pajonal.pajaPequena',
+    text: 'Flores blancas y menudas. Para dormir tranquilo, decía la abuelita.',
+  },
+  Ortiga: {
+    piece: 'primerPlano.helecho',
+    text: 'Pica en las manos, pero da fuerza. Para la sangre, decía la abuelita.',
   },
 };
 

@@ -1,0 +1,361 @@
+{
+  "sala": 7,
+  "nombre": "Bajo la cornisa",
+  "altura": "Pared media",
+  "dimensiones": [
+    1920,
+    2160
+  ],
+  "camara": [
+    1920,
+    1080
+  ],
+  "intiAltura": 120,
+  "descripcion": "Túnel bajo, ramas rompibles y pedazo de ovillo.",
+  "guia": "guias/sala_07.svg",
+  "capas": [
+    {
+      "orden": 0,
+      "nombre": "fondo_de_altura",
+      "archivo": "capas_compartidas/A4_pared_media.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        2180,
+        1280
+      ],
+      "parallax": 0.05,
+      "animacion": null
+    },
+    {
+      "orden": 2,
+      "nombre": "niebla",
+      "archivo": "salas/sala_07/02_niebla.png",
+      "origen": [
+        4,
+        420
+      ],
+      "dimensiones": [
+        1675,
+        963
+      ],
+      "parallax": 0.28,
+      "animacion": "deriva_y_pulso"
+    },
+    {
+      "orden": 4,
+      "nombre": "pared_cercana",
+      "archivo": "salas/sala_07/04_pared_cercana.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        1920,
+        2160
+      ],
+      "parallax": 0.8,
+      "animacion": null
+    },
+    {
+      "orden": 5,
+      "nombre": "luz_de_grietas",
+      "archivo": "salas/sala_07/05_luz_de_grietas.png",
+      "origen": [
+        115,
+        90
+      ],
+      "dimensiones": [
+        1805,
+        2038
+      ],
+      "parallax": 1,
+      "animacion": "pulso"
+    },
+    {
+      "orden": 6,
+      "nombre": "terreno",
+      "archivo": "salas/sala_07/06_terreno.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        1720,
+        2160
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 7,
+      "nombre": "raices",
+      "archivo": "salas/sala_07/07_raices.png",
+      "origen": [
+        1500,
+        874
+      ],
+      "dimensiones": [
+        420,
+        1012
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 8,
+      "nombre": "espinas",
+      "archivo": "salas/sala_07/08_espinas.png",
+      "origen": [
+        1500,
+        1940
+      ],
+      "dimensiones": [
+        100,
+        39
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 10,
+      "nombre": "vegetacion",
+      "archivo": "salas/sala_07/10_vegetacion.png",
+      "origen": [
+        345,
+        726
+      ],
+      "dimensiones": [
+        780,
+        38
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 13,
+      "nombre": "primer_plano",
+      "archivo": "salas/sala_07/13_primer_plano.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        1920,
+        2376
+      ],
+      "parallax": 1.2,
+      "animacion": null
+    }
+  ],
+  "objetos": [
+    {
+      "id": "rompible_1",
+      "archivo": "kit/ramas_tunel.png",
+      "rect": [
+        430.0,
+        600.0,
+        60.0,
+        160.0
+      ],
+      "estadoAlterno": "kit/ramas_tunel_rotas.png",
+      "referencia": false,
+      "orden": 10
+    },
+    {
+      "id": "recogible_1",
+      "archivo": "kit/valeriana.png",
+      "rect": [
+        1168.0,
+        683.0,
+        64,
+        58
+      ],
+      "estadoAlterno": null,
+      "referencia": false,
+      "orden": 10
+    },
+    {
+      "id": "ovillo",
+      "archivo": "kit/ovillo.png",
+      "rect": [
+        1224,
+        1470,
+        57,
+        48
+      ],
+      "estadoAlterno": null,
+      "referencia": true,
+      "orden": 10
+    }
+  ],
+  "conexiones": [
+    {
+      "rect": [
+        0.0,
+        0.0,
+        260.0,
+        24.0
+      ],
+      "etiqueta": "→ sala 04"
+    },
+    {
+      "rect": [
+        1700.0,
+        2136.0,
+        220.0,
+        24.0
+      ],
+      "etiqueta": "→ sala 10"
+    }
+  ],
+  "puntosAparicion": [
+    [
+      150.0,
+      60.0
+    ],
+    [
+      1650.0,
+      1980.0
+    ]
+  ],
+  "territorios": [
+    [
+      1500.0,
+      900.0,
+      420.0,
+      950.0
+    ]
+  ],
+  "kitUsado": [
+    "A8_luz_grietas",
+    "borde_superior",
+    "borde_superior_flores",
+    "colgante_musgo_1",
+    "colgante_raiz_1",
+    "costado_derecho",
+    "costado_izquierdo",
+    "espinas_raiz",
+    "grieta_vertical",
+    "helechos",
+    "musgo_violeta",
+    "ovillo",
+    "q1_niebla_tira",
+    "q1_roca_relleno",
+    "raices_pared",
+    "raiz_larga",
+    "raiz_mediana",
+    "ramas_tunel",
+    "ramas_tunel_rotas",
+    "roca_columna_1",
+    "roca_columna_2",
+    "roca_fondo",
+    "valeriana"
+  ],
+  "geometria": {
+    "roca": [
+      [
+        500.0,
+        0.0,
+        1000.0,
+        680.0
+      ],
+      [
+        0.0,
+        760.0,
+        1500.0,
+        1400.0
+      ],
+      [
+        1500.0,
+        1980.0,
+        200.0,
+        180.0
+      ],
+      [
+        1520.0,
+        1590.0,
+        200.0,
+        40.0
+      ]
+    ],
+    "raices": [
+      [
+        1500.0,
+        1850.0,
+        260.0,
+        22.0
+      ],
+      [
+        1660.0,
+        1720.0,
+        260.0,
+        22.0
+      ],
+      [
+        1700.0,
+        1460.0,
+        220.0,
+        22.0
+      ],
+      [
+        1500.0,
+        1330.0,
+        260.0,
+        22.0
+      ],
+      [
+        1660.0,
+        1200.0,
+        260.0,
+        22.0
+      ],
+      [
+        1500.0,
+        1070.0,
+        240.0,
+        22.0
+      ],
+      [
+        1680.0,
+        950.0,
+        240.0,
+        22.0
+      ],
+      [
+        1500.0,
+        880.0,
+        200.0,
+        22.0
+      ]
+    ],
+    "espinas": [
+      [
+        1500.0,
+        1940.0,
+        100.0,
+        40.0
+      ]
+    ],
+    "agua": [],
+    "grava": [],
+    "barrera": [],
+    "salidas": [
+      [
+        0.0,
+        0.0,
+        260.0,
+        24.0
+      ],
+      [
+        1700.0,
+        2136.0,
+        220.0,
+        24.0
+      ]
+    ]
+  },
+  "vista": "salas/sala_07/vista_montada.png"
+}

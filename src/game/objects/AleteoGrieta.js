@@ -26,7 +26,7 @@ import { zoneOf, intiInZone, keepInside, randomIn } from './territorio.js';
 // despegue, picada, recuperacion, vuelo, impacto, derrota). Sin ellos, formas provisionales.
 
 const STATE = { COLGADA: 'colgada', PATRULLA: 'patrulla', AVISO: 'aviso', PICADA: 'picada', ABAJO: 'abajo', VUELVE: 'vuelve', ATURDIDA: 'aturdida', HUYE: 'huye' };
-const KIND = { scale: 1, valor: 2, windup: 0.55, dive: 720, diveTime: 0.9, low: 1.3, back: 300, patrol: 140, cooldown: 1.2 };
+const KIND = { scale: 1, valor: 4, windup: 0.4, dive: 780, diveTime: 0.85, low: 0.8, back: 380, patrol: 160, cooldown: 0.5 };
 const LAVANDA = 0x4b3b6e;
 const COBRE = 0xb8743f;
 
@@ -216,7 +216,7 @@ export default class AleteoGrieta extends Phaser.Physics.Arcade.Sprite {
         if (this.timer <= 0) {
           // Si Inti sigue en su territorio, sube a un punto y vuelve a atacar; si no, a su grieta.
           this.patrolGoal = inside ? randomIn({ ...this.zone, y2: Math.min(this.zone.y2, this.y - 120) }) : null;
-          this.enter(inside ? STATE.PATRULLA : STATE.VUELVE, inside ? KIND.cooldown + 0.6 : 0);
+          this.enter(inside ? STATE.PATRULLA : STATE.VUELVE, inside ? KIND.cooldown + 0.3 : 0);
           this.attackAfter = inside ? KIND.cooldown : 0;
         }
         break;

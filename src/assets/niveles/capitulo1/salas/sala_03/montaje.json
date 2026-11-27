@@ -1,0 +1,287 @@
+{
+  "sala": 3,
+  "nombre": "Mirador",
+  "altura": "Borde",
+  "dimensiones": [
+    1920,
+    1080
+  ],
+  "camara": [
+    1920,
+    1080
+  ],
+  "intiAltura": 120,
+  "descripcion": "Espinas con piedra al centro y envoltorio brillante de los montañistas.",
+  "guia": "guias/sala_03.svg",
+  "capas": [
+    {
+      "orden": 0,
+      "nombre": "cielo",
+      "archivo": "capas_compartidas/A1_cielo_borde.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1080
+      ],
+      "parallax": 0.05,
+      "animacion": null
+    },
+    {
+      "orden": 1,
+      "nombre": "pared_lejana",
+      "archivo": "capas_compartidas/A2_risco_borde.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1080
+      ],
+      "parallax": 0.2,
+      "animacion": null
+    },
+    {
+      "orden": 2,
+      "nombre": "niebla",
+      "archivo": "salas/sala_03/02_niebla.png",
+      "origen": [
+        94,
+        420
+      ],
+      "dimensiones": [
+        1818,
+        660
+      ],
+      "parallax": 0.28,
+      "animacion": "deriva_y_pulso"
+    },
+    {
+      "orden": 3,
+      "nombre": "riscos_y_polylepis",
+      "archivo": "capas_compartidas/B1_riscos_polylepis.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1080
+      ],
+      "parallax": 0.45,
+      "animacion": null
+    },
+    {
+      "orden": 4,
+      "nombre": "pared_cercana",
+      "archivo": "salas/sala_03/04_pared_cercana.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        1920,
+        1080
+      ],
+      "parallax": 0.8,
+      "animacion": null
+    },
+    {
+      "orden": 6,
+      "nombre": "terreno",
+      "archivo": "salas/sala_03/06_terreno.png",
+      "origen": [
+        0,
+        470
+      ],
+      "dimensiones": [
+        1920,
+        610
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 8,
+      "nombre": "espinas",
+      "archivo": "salas/sala_03/08_espinas.png",
+      "origen": [
+        880,
+        820
+      ],
+      "dimensiones": [
+        360,
+        39
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 13,
+      "nombre": "primer_plano",
+      "archivo": "salas/sala_03/13_primer_plano.png",
+      "origen": [
+        0,
+        945
+      ],
+      "dimensiones": [
+        1920,
+        135
+      ],
+      "parallax": 1.2,
+      "animacion": null
+    }
+  ],
+  "objetos": [
+    {
+      "id": "rompible_1",
+      "archivo": "kit/arbusto_chuquiragua.png",
+      "rect": [
+        1515.0,
+        420.0,
+        90.0,
+        60.0
+      ],
+      "estadoAlterno": "kit/arbusto_cortado.png",
+      "referencia": false,
+      "orden": 10
+    },
+    {
+      "id": "recogible_1",
+      "archivo": "kit/piedras.png",
+      "rect": [
+        277.5,
+        794.5,
+        45,
+        35
+      ],
+      "estadoAlterno": null,
+      "referencia": false,
+      "orden": 10
+    },
+    {
+      "id": "pista_montanistas",
+      "archivo": "kit/envoltorio.png",
+      "rect": [
+        1660,
+        436,
+        55,
+        40
+      ],
+      "estadoAlterno": null,
+      "referencia": false,
+      "orden": 10
+    }
+  ],
+  "conexiones": [
+    {
+      "rect": [
+        0.0,
+        300.0,
+        24.0,
+        560.0
+      ],
+      "etiqueta": "→ sala 02"
+    }
+  ],
+  "puntosAparicion": [
+    [
+      150.0,
+      860.0
+    ]
+  ],
+  "territorios": [
+    [
+      1100.0,
+      100.0,
+      800.0,
+      740.0
+    ],
+    [
+      1300.0,
+      560.0,
+      560.0,
+      340.0
+    ]
+  ],
+  "kitUsado": [
+    "arbusto_chuquiragua",
+    "arbusto_cortado",
+    "borde_superior",
+    "borde_superior_flores",
+    "costado_derecho",
+    "costado_izquierdo",
+    "envoltorio",
+    "espinas_raiz",
+    "piedras",
+    "polylepis_medio",
+    "q1_niebla_tira",
+    "q1_roca_relleno",
+    "roca_columna_1",
+    "roca_columna_2"
+  ],
+  "geometria": {
+    "roca": [
+      [
+        0.0,
+        860.0,
+        1920.0,
+        220.0
+      ],
+      [
+        1020.0,
+        800.0,
+        80.0,
+        60.0
+      ],
+      [
+        620.0,
+        720.0,
+        240.0,
+        40.0
+      ],
+      [
+        980.0,
+        600.0,
+        200.0,
+        40.0
+      ],
+      [
+        1300.0,
+        480.0,
+        520.0,
+        40.0
+      ]
+    ],
+    "raices": [],
+    "espinas": [
+      [
+        880.0,
+        820.0,
+        140.0,
+        40.0
+      ],
+      [
+        1100.0,
+        820.0,
+        140.0,
+        40.0
+      ]
+    ],
+    "agua": [],
+    "grava": [],
+    "barrera": [],
+    "salidas": [
+      [
+        0.0,
+        300.0,
+        24.0,
+        560.0
+      ]
+    ]
+  },
+  "vista": "salas/sala_03/vista_montada.png"
+}

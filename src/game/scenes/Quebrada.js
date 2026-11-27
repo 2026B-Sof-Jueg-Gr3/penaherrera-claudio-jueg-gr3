@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/scale.js';
 import { FONT, TEXT_SHADOW, textStyle } from '../ui/theme.js';
+import { radialTexture } from '../ui/textures.js';
 import Player from '../objects/Player.js';
 import Yana from '../objects/Yana.js';
 import { preloadCharacters } from '../objects/characterSprites.js';
@@ -14,6 +15,9 @@ import Enemies from '../systems/Enemies.js';
 import Health, { MAX_LIFE } from '../systems/Health.js';
 import { loadSave } from '../systems/Save.js';
 import { zoneOf } from '../objects/territorio.js';
+import { preloadLevelArt, pieceTexture } from '../systems/Parallax.js';
+import nivel00 from '../data/levels/nivel00.js';
+import { roomArt, preloadRoomArt, kitKey, hasKit, EDGES, ITEM_ART, BREAK_ART, HANGING } from '../data/chapters/arteQuebrada.js';
 
 // Capítulo 1 · La quebrada, por SALAS (como Hollow Knight). Paso A + B del plan: el motor de
 // salas y las 15 salas hechas con bloques, para jugar el recorrido antes del arte.
@@ -43,7 +47,23 @@ const DROP_HOLD = 0.18; // segundos manteniendo S para bajar de una repisa
 const SLIDE_SPEED = 520; // grava: velocidad del deslizamiento
 const MAX_STONES = 5; //   piedras con las que se sale de la fogata
 
-const freshState = () => ({ room: START.room, entry: START.entry, visited: [], shortcuts: [], seen: [], defeated: [], life: MAX_LIFE, piedras: null, fogata: null });
+const freshState = () => ({
+  room: START.room,
+  entry: START.entry,
+  visited: [],
+  shortcuts: [],
+  seen: [],
+  defeated: [],
+  life: MAX_LIFE,
+  piedras: null,
+  fogata: null,
+  plantas: {}, // plantas recogidas (van al bolso)
+  taken: [], //   objetos ya recogidos (no vuelven)
+  broken: [], //  ramas, muros y plantas ya rotos (no vuelven)
+});
+
+/** Golpes de azadón que aguanta cada cosa que se rompe. */
+const BREAK_HITS = { ramas: 2, muro: 4, planta: 1 };
 
 function loadState() {
   try {
@@ -77,18 +97,25 @@ export default class Quebrada extends Phaser.Scene {
       this.state.room = data.room;
       this.state.entry = data.entry ?? Object.keys(ROOMS[data.room].entries)[0];
     }
+    // Cómo se llega: trepando desde la sala de abajo, la llegada sigue en la pared del hoyo.
+    this.arrival = { from: data?.from ?? null, climbIn: Boolean(data?.climbIn) };
     this.roomId = this.state.room;
     this.room = ROOMS[this.roomId];
+    this.art = roomArt(this.roomId); // las capas pintadas de la sala, o null (sigue con bloques)
     if (!this.room.entries[this.state.entry]) this.state.entry = Object.keys(this.room.entries)[0];
     if (!this.state.visited.includes(this.roomId)) this.state.visited.push(this.roomId);
     saveState(this.state);
   }
 
   preload() {
+    // El kit del nivel 0: los íconos del bolso y los dibujos de lo que se recoge (piedras, plantas…).
+    preloadLevelArt(this, nivel00);
     preloadCharacters(this);
     preloadIntiAttacks(this);
     // Los tres enemigos del capítulo, la Bestia roja y los dos caminantes (cuadros del autor).
     preloadSets(this, ['sombra_del_pajonal/', 'aleteo_de_la_grieta/', 'rodador_de_piedra/', 'bestia_roja/', 'dos_caminates/']);
+    // El arte por capas de esta sala (paso E), si ya llegó.
+    preloadRoomArt(this, this.roomId);
   }
 
   create() {
@@ -105,6 +132,7 @@ export default class Quebrada extends Phaser.Scene {
     this.warnedWater = false;
     this.fainting = false;
     this.arenaWalls = null;
+    this.rocks = null; // la roca de esta sala, por tipo (bordes curvos del arte)
     this.slideDust = null;
 
     this.physics.world.setBounds(-600, -800, room.w + 1200, room.h + 1600);
@@ -122,6 +150,8 @@ export default class Quebrada extends Phaser.Scene {
       this.physics.add.collider(body, this.ledges, null, (who, ledge) => this.ledgeHolds(who, ledge));
     }
     this.lastSafe = { x: entry.x, y: entry.y };
+    this.levelData = nivel00; // de aquí salen los íconos del bolso (escena Bag)
+    this.arriveClimbing();
 
     const camera = this.cameras.main;
     camera.setBounds(0, 0, room.w, room.h);
@@ -133,9 +163,236 @@ export default class Quebrada extends Phaser.Scene {
     this.createKnots();
     this.createFogata();
     this.createFight();
+    this.createPickups();
+    this.createBreakables();
     this.drawTerritories();
     this.createHud();
     this.createEvent();
+  }
+
+  // ---------------------------------------------------------------- el bolso
+
+  /** I (mando: Vista): el bolso, con lo que lleva Inti; la sala queda en pausa debajo. */
+  openBag() {
+    this.state.piedras = this.inventory.piedras;
+    this.scene.launch('Bag', { gameScene: this });
+    this.scene.bringToTop('Bag');
+    this.scene.pause();
+  }
+
+  // ---------------------------------------------------------------- lo que se recoge (E)
+
+  /**
+   * Objetos de la sala (`items` en los datos): piedras (para tirar con K), plantas (al bolso:
+   * para la fiebre de Killa) y comida (se come al recogerla: un ovillo). Se recogen con E y no
+   * vuelven a aparecer.
+   */
+  createPickups() {
+    this.pickups = [];
+    for (const it of this.room.items ?? []) {
+      if (this.state.taken.includes(it.id)) continue;
+      this.addPickup(it);
+    }
+  }
+
+  addPickup(it) {
+    const PIECES = { piedras: 'rocas.piedraB', comida: 'objetosCasa.canasta', Chuquiragua: 'pajonal.chuquiraguaPequena', Valeriana: 'pajonal.pajaPequena', Ortiga: 'primerPlano.helecho' };
+    const ref = pieceTexture(this, nivel00, PIECES[it.name ?? it.type] ?? 'rocas.piedraB');
+    let h = it.type === 'planta' ? 60 : it.type === 'comida' ? 40 : 30;
+    // Con el kit del capítulo 1: piedras, papa, mortiño y cada planta con su dibujo.
+    const spec = ITEM_ART[it.type === 'piedras' ? 'piedras' : it.name ?? (it.type === 'comida' ? 'una papa' : it.type)];
+    let image;
+    if (spec && hasKit(this, spec.name)) {
+      image = this.add.image(it.x, it.y + 4, kitKey(spec.name)).setOrigin(0.5, 1);
+      image.setScale(spec.w / image.width);
+      h = image.displayHeight;
+    } else if (ref.frame && this.textures.exists(ref.key)) {
+      image = this.add.image(it.x, it.y + 4, ref.key).setOrigin(0.5, 1).setScale(h / ref.frame.rect[3]);
+    } else image = this.add.circle(it.x, it.y - 14, 14, 0xd9a441);
+    image.setDepth(DEPTH.PLAYER - 3);
+    this.tweens.add({ targets: image, y: image.y - 5, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const glow = this.add.circle(it.x, it.y - h / 2, 30, 0xffe6a0, 0.18).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.PLAYER - 4);
+    this.tweens.add({ targets: glow, alpha: 0.05, duration: 700, yoyo: true, repeat: -1 });
+    const LABELS = { piedras: 'E · Recoger piedras', comida: 'E · Comer', planta: `E · Recoger ${it.name}` };
+    const prompt = this.add
+      .text(it.x, it.y - h - 30, LABELS[it.type] ?? 'E · Recoger', textStyle({ fontSize: '26px', color: CSS.GOLD }))
+      .setOrigin(0.5)
+      .setShadow(...TEXT_SHADOW)
+      .setDepth(DEPTH.LABEL)
+      .setVisible(false);
+    this.pickups.push({ ...it, image, glow, prompt });
+  }
+
+  updatePickups() {
+    const p = this.player;
+    for (const it of this.pickups) {
+      if (!it.image.active) continue;
+      const near = Math.abs(p.x - it.x) < 90 && Math.abs(p.body.bottom - it.y) < 90;
+      it.prompt.setVisible(near);
+      if (near && p.controls.justPressed('action')) this.take(it);
+    }
+  }
+
+  take(it) {
+    const inv = this.inventory;
+    if (it.type === 'piedras') {
+      inv.piedras += it.count ?? 2;
+      this.toast(`Inti guarda ${it.count ?? 2} piedras en el bolso`, 1600);
+    } else if (it.type === 'planta') {
+      inv.plantas[it.name] = (inv.plantas[it.name] ?? 0) + 1;
+      this.toast(`${it.name} para Killa: al bolso`, 1800);
+    } else if (it.type === 'comida') {
+      this.health.heal(1);
+      this.toast(`Inti come ${it.name ?? 'una papa'}: un ovillo más`, 1800);
+    }
+    if (!it.temporary) this.state.taken.push(it.id);
+    this.state.piedras = inv.piedras;
+    saveState(this.state);
+    const sparkle = this.add.circle(it.x, it.y - 30, 12, 0xffe6a0).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.LABEL);
+    this.tweens.add({ targets: sparkle, scale: 4, alpha: 0, duration: 450, onComplete: () => sparkle.destroy() });
+    for (const o of [it.image, it.glow, it.prompt]) o.destroy();
+  }
+
+  // ---------------------------------------------------------------- lo que se rompe (azadón)
+
+  /**
+   * Cosas que se rompen a golpes de azadón (`breakables` en los datos):
+   *   ramas   un enredo de ramas que tapa un paso (2 golpes)
+   *   muro    roca agrietada que tapa un paso o un rincón (4 golpes)
+   *   planta  un arbusto de chuquiragua: suelta una planta para el bolso (1 golpe)
+   * Las ramas y los muros son sólidos hasta romperse. Lo roto no vuelve.
+   */
+  createBreakables() {
+    this.breakables = [];
+    for (const b of this.room.breakables ?? []) {
+      const art = this.breakArt(b);
+      if (this.state.broken.includes(b.id)) {
+        if (art) this.breakImage(b, true); // lo roto se queda así (el arbusto cortado, los escombros)
+        continue;
+      }
+      const g = art ? this.breakImage(b, false) : this.add.graphics().setDepth(DEPTH.ROCK + 2);
+      if (!art) this.drawBreakable(g, b, 0);
+      let block = null;
+      if (b.kind !== 'planta') {
+        block = this.add.rectangle(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h).setVisible(false);
+        this.solids.add(block);
+      }
+      this.breakables.push({ ...b, g, block, hits: 0 });
+    }
+    const onHit = (hit) => this.hitBreakable(hit);
+    this.events.on('hoe-hit', onHit);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off('hoe-hit', onHit));
+  }
+
+  /** El dibujo del kit para algo que se rompe (o null si no está). */
+  breakArt(b) {
+    const spec = b.kind === 'planta' ? BREAK_ART.planta : b.kind === 'muro' ? BREAK_ART.muro : b.w >= b.h ? BREAK_ART.ramasPiso : BREAK_ART.ramasTunel;
+    return hasKit(this, spec.name) ? spec : null;
+  }
+
+  /**
+   * Lo que se rompe, dibujado: entero o roto. El arbusto y el muro se paran en el suelo; las
+   * ramas del piso tapan el hoyo de borde a borde (rotas, caen: no queda nada encima); las del
+   * túnel, rotas, quedan tiradas en el suelo. Devuelve la imagen (o null).
+   */
+  breakImage(b, broken) {
+    const spec = this.breakArt(b);
+    const name = broken ? spec.broken : spec.name;
+    if (!name || (broken && spec === BREAK_ART.ramasPiso)) return null;
+    const key = kitKey(name);
+    const floor = b.y + b.h + 4;
+    let image;
+    if (spec === BREAK_ART.ramasPiso) {
+      image = this.add.image(b.x + b.w / 2, b.y + b.h / 2, key);
+      image.setScale((b.w * 1.15) / image.width);
+    } else if (spec === BREAK_ART.planta) {
+      image = this.add.image(b.x + b.w / 2, floor, key).setOrigin(0.5, 1);
+      image.setScale((broken ? 90 : 96) / image.width);
+    } else {
+      image = this.add.image(b.x + b.w / 2, floor, key).setOrigin(0.5, 1);
+      image.setScale(broken ? (b.w * 1.6) / image.width : (b.h * 1.08) / image.height);
+    }
+    return image.setDepth(DEPTH.LEDGE + 0.7);
+  }
+
+  /** El dibujo provisional de cada cosa que se rompe, más agrietado con cada golpe. */
+  drawBreakable(g, b, hits) {
+    if (!(g instanceof Phaser.GameObjects.Graphics)) {
+      // Con dibujo: se sacude con cada golpe.
+      this.tweens.add({ targets: g, angle: { from: -6, to: 0 }, duration: 180, ease: 'Back.easeOut' });
+      return;
+    }
+    g.clear();
+    const crack = hits / (BREAK_HITS[b.kind] ?? 2);
+    if (b.kind === 'muro') {
+      g.fillStyle(0x5d5272, 1).fillRect(b.x, b.y, b.w, b.h);
+      g.lineStyle(4, 0x2a2236, 1);
+      // Grietas: se ven desde el principio (se nota que se puede romper) y crecen con los golpes.
+      const n = 2 + Math.round(crack * 5);
+      for (let i = 0; i < n; i += 1) {
+        const x = b.x + ((i * 37) % b.w);
+        g.lineBetween(x, b.y + 6, x + ((i % 2) * 2 - 1) * 18, b.y + b.h * (0.4 + crack * 0.6));
+      }
+      g.lineStyle(3, 0xb9a36a, 0.6).strokeRect(b.x, b.y, b.w, b.h);
+    } else if (b.kind === 'ramas') {
+      g.lineStyle(10, 0x6b4a2e, 1);
+      const n = Math.max(4, Math.round((b.w + b.h) / 40));
+      for (let i = 0; i < n; i += 1) {
+        const t = i / n;
+        if (b.w > b.h) g.lineBetween(b.x, b.y + b.h * t, b.x + b.w, b.y + b.h * (1 - t));
+        else g.lineBetween(b.x + b.w * t, b.y, b.x + b.w * (1 - t), b.y + b.h);
+      }
+      g.lineStyle(4, 0x9c6b3c, 1 - crack * 0.5);
+      g.strokeRect(b.x, b.y, b.w, b.h);
+    } else {
+      // planta: un arbusto de chuquiragua con flores naranjas
+      g.fillStyle(0x4f6b3a, 1).fillEllipse(b.x + b.w / 2, b.y + b.h * 0.6, b.w, b.h * 0.8);
+      g.fillStyle(0xf08a2c, 1);
+      for (let i = 0; i < 5; i += 1) g.fillCircle(b.x + 12 + ((i * 29) % (b.w - 20)), b.y + 10 + (i % 2) * 18, 9);
+    }
+  }
+
+  hitBreakable(hit) {
+    for (const b of this.breakables) {
+      if (!b.g.active) continue;
+      const inside = hit.x > b.x - 70 && hit.x < b.x + b.w + 70 && hit.y > b.y - 80 && hit.y < b.y + b.h + 80;
+      if (!inside) continue;
+      hit.landed = true;
+      b.hits += 1;
+      this.cameras.main.shake(90, 0.003);
+      this.chips(hit.x, hit.y, b.kind);
+      if (b.hits < (BREAK_HITS[b.kind] ?? 2)) {
+        this.drawBreakable(b.g, b, b.hits);
+        continue;
+      }
+      // Se rompe: deja de tapar el paso; la planta suelta lo que tenía.
+      if (b.block) this.solids.remove(b.block, true, true);
+      this.tweens.add({ targets: b.g, alpha: 0, duration: 300, onComplete: () => b.g.destroy() });
+      if (this.breakArt(b)) {
+        const rest = this.breakImage(b, true);
+        if (rest) this.tweens.add({ targets: rest, alpha: { from: 0, to: 1 }, duration: 300 });
+      }
+      this.state.broken.push(b.id);
+      saveState(this.state);
+      if (b.drop) this.addPickup({ ...b.drop, id: `${b.id}-suelta`, x: b.x + b.w / 2, y: b.y + b.h });
+      this.toast(b.kind === 'muro' ? 'El muro cede: hay paso' : b.kind === 'ramas' ? 'Las ramas se quiebran' : 'Del arbusto cae una planta', 1600);
+    }
+  }
+
+  chips(x, y, kind) {
+    const color = kind === 'muro' ? 0x8a7f9c : kind === 'ramas' ? 0xb07a45 : 0x7c9a4a;
+    const bits = this.add.particles(x, y, '__WHITE', {
+      speedX: { min: -260, max: 260 },
+      speedY: { min: -360, max: -80 },
+      gravityY: 1200,
+      scale: { start: 7, end: 1 },
+      tint: color,
+      lifespan: 600,
+      emitting: false,
+    });
+    bits.setDepth(DEPTH.LABEL);
+    bits.explode(12);
+    this.time.delayedCall(800, () => bits.destroy());
   }
 
   // ---------------------------------------------------------------- territorios de los enemigos
@@ -146,6 +403,7 @@ export default class Quebrada extends Phaser.Scene {
    * ahí y solo ataca si Inti entra. Cuando llegue el arte de la sala, esto no se dibuja.
    */
   drawTerritories() {
+    if (this.art) return;
     const NAMES = { sombra: 'Sombra del Pajonal', aleteo: 'Aleteo de la Grieta', rodador: 'Rodador de Piedra' };
     const COLORS = { sombra: 0x7d7fe0, aleteo: 0xd59ad8, rodador: 0xb9a36a };
     const g = this.add.graphics().setDepth(DEPTH.BG + 1);
@@ -183,7 +441,7 @@ export default class Quebrada extends Phaser.Scene {
   createFight() {
     // Lo que el HUD del nivel 0 (escena UI) lee de la escena: vida, lo que lleva y el estado.
     this.health = new Health(this.state.life);
-    this.inventory = { azadon: true, piedras: this.state.piedras, lena: 0, comida: 0, plantas: {} };
+    this.inventory = { azadon: true, piedras: this.state.piedras, lena: 0, comida: 0, plantas: this.state.plantas };
     this.survival = { hunger: 0.8, cold: 0, tiredness: 0, exhausted: false };
     this.story = null;
     this.journey = { fogatas: this.room.fogata ? [{ x: this.room.fogata.x, lit: true }] : [] }; // el fuego espanta
@@ -246,13 +504,28 @@ export default class Quebrada extends Phaser.Scene {
     const f = this.room.fogata;
     this.fogataPrompt = null;
     if (!f) return;
-    const g = this.add.graphics().setDepth(DEPTH.LEDGE + 1);
-    g.fillStyle(0x6b6478, 1);
-    for (const dx of [-46, -24, 0, 24, 46]) g.fillCircle(f.x + dx, f.y - 8, 14); // piedras
-    g.fillStyle(0x7a5236, 1).fillRect(f.x - 40, f.y - 24, 80, 10); // leña
-    const flame = this.add.circle(f.x, f.y - 40, 26, 0xffa64d, 0.95).setDepth(DEPTH.LEDGE + 2).setBlendMode(Phaser.BlendModes.ADD);
-    const glow = this.add.circle(f.x, f.y - 40, 160, 0xffa64d, 0.16).setDepth(DEPTH.LEDGE).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: flame, scaleY: 1.3, scaleX: 0.85, duration: 260, yoyo: true, repeat: -1 });
+    const glowOnly = this.art && hasKit(this, 'fogata_base') && hasKit(this, 'brasas');
+    let flame;
+    if (glowOnly) {
+      // Con arte: el anillo de piedras y las brasas del autor; el fuego tiembla.
+      const base = this.add.image(f.x, f.y + 6, kitKey('fogata_base')).setOrigin(0.5, 1).setDepth(DEPTH.LEDGE + 1);
+      base.setScale(130 / base.width);
+      const sparks = this.add.image(f.x, f.y - 30, kitKey('brasas')).setOrigin(0.5, 1).setDepth(DEPTH.LEDGE + 2.1).setBlendMode(Phaser.BlendModes.ADD);
+      sparks.setScale(90 / sparks.width);
+      this.tweens.add({ targets: sparks, y: sparks.y - 14, alpha: 0.4, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      flame = this.add.image(f.x, f.y - 34, radialTexture(this, 'fogata-llama', 40, 0xffb35a, 1)).setDepth(DEPTH.LEDGE + 2).setBlendMode(Phaser.BlendModes.ADD);
+      flame.setScale(0.9, 1.3);
+    } else {
+      const g = this.add.graphics().setDepth(DEPTH.LEDGE + 1);
+      g.fillStyle(0x6b6478, 1);
+      for (const dx of [-46, -24, 0, 24, 46]) g.fillCircle(f.x + dx, f.y - 8, 14); // piedras
+      g.fillStyle(0x7a5236, 1).fillRect(f.x - 40, f.y - 24, 80, 10); // leña
+      flame = this.add.circle(f.x, f.y - 40, 26, 0xffa64d, 0.95).setDepth(DEPTH.LEDGE + 2).setBlendMode(Phaser.BlendModes.ADD);
+    }
+    const glow = glowOnly
+      ? this.add.image(f.x, f.y - 40, radialTexture(this, 'fogata-luz', 220, 0xffa64d, 0.5)).setAlpha(0.16).setDepth(DEPTH.LEDGE).setBlendMode(Phaser.BlendModes.ADD)
+      : this.add.circle(f.x, f.y - 40, 160, 0xffa64d, 0.16).setDepth(DEPTH.LEDGE).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: flame, scaleY: flame.scaleY * (glowOnly ? 1.08 : 1.3), scaleX: flame.scaleX * (glowOnly ? 0.96 : 0.85), duration: 260, yoyo: true, repeat: -1 });
     this.tweens.add({ targets: glow, alpha: 0.24, duration: 900, yoyo: true, repeat: -1 });
     this.fogataPrompt = this.add
       .text(f.x, f.y - 120, 'E · Descansar', textStyle({ fontSize: '30px', color: CSS.GOLD }))
@@ -328,11 +601,48 @@ export default class Quebrada extends Phaser.Scene {
   }
 
   activeClimbs() {
-    return (this.room.climbs ?? []).filter((c) => !c.shortcut || this.isOpen(c.shortcut));
+    return [...(this.room.climbs ?? []).filter((c) => !c.shortcut || this.isOpen(c.shortcut)), ...this.holeClimbs()];
+  }
+
+  /**
+   * La pared de cada hoyo del piso (salida hacia abajo con vuelta) se puede trepar: así se sube
+   * de la sala de abajo a esta sin cortes, como en Hollow Knight (la quebrada es un solo lugar).
+   */
+  holeClimbs() {
+    const out = [];
+    for (const e of this.room.exits) {
+      if (e.side !== 'bottom' || e.oneWay || (e.shortcut && !this.isOpen(e.shortcut))) continue;
+      const solids = this.room.solids.filter((s) => !s.shortcut);
+      const right = solids.find((s) => Math.abs(s.x - e.to) < 4 && s.y < this.room.h);
+      const left = solids.find((s) => Math.abs(s.x + s.w - e.from) < 4 && s.y < this.room.h);
+      const wall = right ?? left;
+      if (!wall) continue;
+      const side = right ? 1 : -1; // la pared está a la derecha de Inti (+1) o a la izquierda
+      const x = side > 0 ? e.to - 64 : e.from;
+      out.push({ x, y: wall.y, w: 64, h: this.room.h - wall.y + 500, side, hole: e });
+    }
+    return out;
+  }
+
+  /** Llegando desde abajo, Inti aparece colgado de la pared del hoyo y sigue subiendo solo. */
+  arriveClimbing() {
+    if (!this.arrival.climbIn) return;
+    const zone = this.holeClimbs().find((z) => z.hole.room === this.arrival.from);
+    if (!zone) return;
+    const p = this.player;
+    p.body.reset(zone.x + zone.w / 2, this.room.h + 70);
+    p.climbing = zone;
+    p.autoClimb = true;
+    this.yana.wait(true); // la perrita aparece arriba cuando Inti ya está de pie sobre el borde
+    this.cameras.main.centerOn(p.x, p.y - 200);
   }
 
   /** Fondo por altura, con la cuadrícula de pantallas (cada una 1920 × 1080). */
   drawBackground() {
+    if (this.art) {
+      this.drawRoomArt();
+      return;
+    }
     const { w, h, map } = this.room;
     const g = this.add.graphics().setDepth(DEPTH.BG);
     g.fillStyle(ROW_COLORS[map.row] ?? ROW_COLORS[0], 1);
@@ -340,6 +650,325 @@ export default class Quebrada extends Phaser.Scene {
     g.lineStyle(2, 0xffffff, 0.05);
     for (let x = GAME_WIDTH; x < w; x += GAME_WIDTH) g.lineBetween(x, 0, x, h);
     for (let y = GAME_HEIGHT; y < h; y += GAME_HEIGHT) g.lineBetween(0, y, w, y);
+  }
+
+  /**
+   * Las capas pintadas de la sala (montaje del autor): cada una en su origen y con su factor de
+   * cámara. Detrás del mundo: el fondo de la altura, la otra orilla, la niebla, los riscos, la
+   * pared cercana y la luz. Con el mundo (detrás de Inti): terreno, rastros, raíces, espinas,
+   * agua y vegetación. Delante de Inti: la cortina de agua y el primer plano.
+   */
+  drawRoomArt() {
+    const DEPTHS = {
+      fondo: DEPTH.BG,
+      mundo: DEPTH.ROCK,
+      rastros: DEPTH.ROCK + 0.6,
+      raices: DEPTH.LEDGE,
+      agua: DEPTH.LEDGE + 0.2,
+      vegetacion: DEPTH.LEDGE + 0.5,
+      cortina: DEPTH.CURTAIN,
+      frente: 60, // el primer plano, también delante de los enemigos (≈ 55)
+    };
+    const { w, h } = this.room;
+    this.art.layers.forEach((l, i) => {
+      const key = l.depth === 'mundo' ? this.curvedTerrain(l) : l.key;
+      const image = this.add.image(0, 0, key).setScrollFactor(l.f).setDepth(DEPTHS[l.depth] + i * 0.01);
+      // Lo que la capa tiene que cubrir con su factor: la pantalla más lo que se mueve la cámara.
+      const needX = GAME_WIDTH + Math.max(0, w - GAME_WIDTH) * l.f;
+      const needY = GAME_HEIGHT + Math.max(0, h - GAME_HEIGHT) * l.f;
+      if (l.encaje === 'cubrir') {
+        // Pintura opaca: parejo, lo justo para cubrir todo el recorrido (nunca estirada).
+        image.setOrigin(0).setPosition(0, 0).setScale(Math.max(needX / l.w, needY / l.h));
+      } else if (l.encaje === 'recorrido') {
+        // Parejo, no menos de 0.8 (más nítida), para recorrerse de punta a punta. En las salas de
+        // una pantalla se achica hacia la línea del suelo (las paredes lejanas no se hunden).
+        const tall = h > GAME_HEIGHT;
+        const scale = tall ? Math.max(needX / l.w, needY / l.h, 0.8) : Math.max(needX / l.w, 0.8);
+        const pivot = tall ? 0 : 900;
+        image.setOrigin(0, pivot / l.h).setPosition(0, pivot).setScale(scale);
+      } else if (l.depth === 'frente' && l.h <= 300) {
+        // La franja del primer plano viene estirada ≈ 1.9 veces a lo ancho: se le devuelve su
+        // proporción (0.55 de ancho) y se repite en espejo, sin costura, hasta cubrir el recorrido.
+        const sx = 0.55;
+        image.setOrigin(0).setPosition(l.x, l.y).setScale(sx, 1);
+        for (let x = l.x + l.w * sx, n = 1; x < needX; x += l.w * sx, n += 1) {
+          const copy = this.add.image(x, l.y, key).setOrigin(0).setScale(sx, 1).setFlipX(n % 2 === 1).setScrollFactor(l.f).setDepth(image.depth);
+          this.animateLayer(copy, l);
+        }
+      } else {
+        image.setOrigin(0).setPosition(l.x, l.y);
+      }
+      this.animateLayer(image, l);
+    });
+    this.placeEdges();
+    this.placeDecor();
+  }
+
+  /** El movimiento que pide el montaje: la luz late, la niebla respira y se desliza, el agua brilla. */
+  animateLayer(image, l) {
+    const loop = (props, ms) => this.tweens.add({ targets: image, ...props, duration: ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (l.anim === 'pulso') {
+      image.setAlpha(0.72);
+      loop({ alpha: 1 }, 4000);
+    } else if (l.anim === 'deriva_y_pulso') {
+      image.setAlpha(0.8);
+      loop({ alpha: 1 }, 6000);
+      loop({ x: image.x + 60 }, 11000);
+    } else if (l.anim === 'brillo') {
+      image.setAlpha(0.82);
+      loop({ alpha: 1 }, 1500);
+    }
+  }
+
+  // ---------------------------------------------------------------- bordes curvos (arte)
+  //
+  // El terreno pintado viene en bloques de esquinas rectas. Para que se vea orgánico, con las
+  // piezas del autor: las esquinas al aire se recortan en curva y llevan su esquina con musgo;
+  // las cornisas sueltas se rehacen con lajas y repisas de bordes redondeados; las rocas
+  // angostas llevan un bloque corto redondeado encima; y los techos de roca, la panza curva con
+  // musgo y raíces colgando.
+
+  /**
+   * La roca de la sala, por tipo (una vez por sala):
+   *   masas   tocan el fondo o se apoyan en otra roca (llevan esquinas curvas arriba)
+   *   cornisas sueltas y delgadas (≤ 90 px): se rehacen con lajas o una repisa
+   *   techos  cuelgan desde arriba: panza redondeada y cosas colgando
+   * No cuentan las raíces de atajo ni los escalones de la grava (ya vienen pintados en pendiente).
+   */
+  rockKinds() {
+    if (this.rocks) return this.rocks;
+    const { h } = this.room;
+    const gravel = this.room.gravel ?? [];
+    const inGravel = (r) => gravel.some((g) => r.x >= g.x - 5 && r.x < g.x + g.w && r.y >= g.y - 5 && r.y < g.y + g.h);
+    const solids = this.room.solids.filter((r) => !r.shortcut && !inGravel(r));
+    const restsOn = (r) => solids.some((t) => t !== r && Math.abs(t.y - (r.y + r.h)) < 3 && t.x < r.x + r.w && t.x + t.w > r.x);
+    const kinds = { masas: [], cornisas: [], techos: [] };
+    for (const r of solids) {
+      const floating = r.y + r.h < h - 1 && !restsOn(r);
+      if (floating && r.y <= 0) kinds.techos.push(r);
+      else if (floating && r.h <= 90) kinds.cornisas.push(r);
+      else kinds.masas.push(r);
+    }
+    this.rocks = kinds;
+    return kinds;
+  }
+
+  /**
+   * Esquinas de arriba de las masas que quedan al aire (un escalón, el borde de un hueco o de un
+   * hoyo), con cuánto baja la pared ahí (`drop`). Las rocas angostas (< 250 px) con las dos
+   * esquinas al aire van aparte (`angosta`): llevan un bloque corto entero.
+   */
+  terrainCorners() {
+    const { w, h } = this.room;
+    const rocks = this.rockKinds().masas;
+    const out = [];
+    for (const s of rocks) {
+      if (s.y <= 0) continue;
+      const left = rocks.find((t) => t !== s && Math.abs(t.x + t.w - s.x) < 3 && t.y < s.y + s.h);
+      const right = rocks.find((t) => t !== s && Math.abs(s.x + s.w - t.x) < 3 && t.y < s.y + s.h);
+      const floorBelow = Math.min(h, s.y + s.h);
+      const openL = s.x > 2 && (!left || left.y > s.y + 4);
+      const openR = s.x + s.w < w - 2 && (!right || right.y > s.y + 4);
+      const dropL = (left ? left.y : floorBelow) - s.y;
+      const dropR = (right ? right.y : floorBelow) - s.y;
+      if (openL && openR && s.w < 250) {
+        out.push({ side: 'angosta', x: s.x, y: s.y, w: s.w, drop: Math.min(dropL, dropR) });
+        continue;
+      }
+      if (openL) out.push({ side: 'izq', x: s.x, y: s.y, drop: dropL });
+      if (openR) out.push({ side: 'der', x: s.x + s.w, y: s.y, drop: dropR });
+    }
+    return out;
+  }
+
+  /**
+   * Copia del terreno pintado lista para los bordes curvos: las esquinas cuadradas recortadas en
+   * curva, sin las cornisas sueltas (se rehacen con piezas) y con la panza de los techos
+   * redondeada. Se hace una vez por sala (queda guardada como textura).
+   */
+  curvedTerrain(l) {
+    const curved = `${l.key}-curvo`;
+    if (this.textures.exists(curved)) return curved;
+    if (!hasKit(this, EDGES.izq.name)) return l.key;
+    const src = this.textures.get(l.key).getSourceImage();
+    const canvas = this.textures.createCanvas(curved, src.width, src.height);
+    const ctx = canvas.getContext();
+    ctx.drawImage(src, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.translate(-l.x, -l.y); // se dibuja en coordenadas de la sala
+    /** Quita la punta de una esquina: el cuadrado (con lo que tenga encima) menos un cuarto de círculo. */
+    const cutCorner = (x, y, dir, down, R) => {
+      // dir: hacia dónde está la roca (+1 derecha); down: +1 esquina de arriba, -1 de abajo
+      const cx = x + dir * R;
+      const cy = y + down * R;
+      const out = y - down * 60;
+      ctx.beginPath();
+      ctx.moveTo(x - dir * 6, out);
+      ctx.lineTo(cx, out);
+      ctx.lineTo(cx, y);
+      const a0 = down > 0 ? -Math.PI / 2 : Math.PI / 2;
+      const a1 = dir > 0 ? Math.PI : 0;
+      ctx.arc(cx, cy, R, a0, a1, (dir > 0) === (down > 0));
+      ctx.lineTo(x - dir * 6, cy);
+      ctx.closePath();
+      ctx.fill();
+    };
+    for (const c of this.terrainCorners()) {
+      if (c.side === 'angosta') {
+        if (this.columnFor(c)) {
+          ctx.fillRect(c.x - 8, c.y - 60, c.w + 16, c.drop + 60); // la columna la reemplaza entera
+        } else {
+          const R = Math.min(44, c.w / 3);
+          cutCorner(c.x, c.y, 1, 1, R);
+          cutCorner(c.x + c.w, c.y, -1, 1, R);
+        }
+      } else cutCorner(c.x, c.y, c.side === 'izq' ? 1 : -1, 1, 44);
+    }
+    const { w } = this.room;
+    for (const r of this.rockKinds().cornisas) ctx.fillRect(r.x - 12, r.y - 50, r.w + 24, r.h + 64);
+    for (const r of this.rockKinds().techos) {
+      const R = Math.min(70, r.h / 2, r.w / 3);
+      if (r.x > 2) cutCorner(r.x, r.y + r.h, 1, -1, R);
+      if (r.x + r.w < w - 2) cutCorner(r.x + r.w, r.y + r.h, -1, -1, R);
+    }
+    canvas.refresh();
+    return curved;
+  }
+
+  /** La columna de roca que reemplaza a una roca angosta, si su alto alcanza hasta el suelo; o null. */
+  columnFor(c) {
+    const e = EDGES.columna;
+    if (!hasKit(this, e.name)) return null;
+    const scale = (c.w * 1.18) / (e.x1 - e.x0);
+    return (e.cuerpo - e.musgo) * scale >= c.drop + 4 ? { scale } : null;
+  }
+
+  /** Una pieza del kit, con su escala y profundidad de borde (encima del terreno). */
+  edgePiece(name, x, y, scale, origin = [0, 0]) {
+    return this.add.image(x, y, kitKey(name)).setOrigin(...origin).setScale(scale).setDepth(DEPTH.ROCK + 0.3);
+  }
+
+  /** Las piezas curvas del autor sobre el terreno: esquinas, lajas, repisas, bloques y colgantes. */
+  placeEdges() {
+    if (!hasKit(this, EDGES.izq.name)) return;
+    const { w } = this.room;
+    // Esquinas de las masas: la esquina con musgo, con la pata hasta el suelo de al lado.
+    const s = EDGES.escalaEsquina;
+    for (const c of this.terrainCorners()) {
+      if (c.side === 'angosta') {
+        const col = this.columnFor(c);
+        if (col) {
+          // Roca angosta: una columna de roca del autor (tope redondeado con musgo), cortada en el suelo.
+          const e = EDGES.columna;
+          const image = this.edgePiece(e.name, c.x + c.w / 2, c.y - e.musgo * col.scale, col.scale, [0.5, 0]).setFlipX(c.x % 2 === 1);
+          image.setCrop(0, 0, image.frame.width, Math.min(image.frame.height, e.musgo + (c.drop + 4) / col.scale));
+          continue;
+        }
+        // Si no alcanza: un bloque corto redondeado encima, un poco más ancho, cortado en el suelo.
+        const e = EDGES.corto;
+        const scale = (c.w * 1.12) / (e.x1 - e.x0);
+        const image = this.edgePiece(e.name, c.x + c.w / 2, c.y - e.musgo * scale, scale, [0.5, 0]);
+        image.setCrop(0, 0, image.frame.width, Math.min(image.frame.height, e.musgo + (c.drop + 2) / scale));
+        continue;
+      }
+      const e = EDGES[c.side];
+      const image = this.edgePiece(e.name, c.x - e.pata * s, c.y - e.musgo * s, s);
+      image.setCrop(0, 0, image.frame.width, Math.min(image.frame.height, Math.ceil(e.musgo + (c.drop + 2) / s)));
+    }
+    // Cornisas sueltas: cortas (≤ 340 px), una repisa entera; largas, lajas encadenadas que se
+    // solapan (bordes y panza irregulares). Las pegadas a la pared de la sala se meten en ella.
+    for (const r of this.rockKinds().cornisas) {
+      if (r.w <= 340) {
+        const e = EDGES.repisa;
+        const scale = (r.w * 1.1) / (e.x1 - e.x0);
+        this.edgePiece(e.name, r.x + r.w / 2, r.y - e.musgo * scale, scale, [0.5, 0]).setFlipX(r.x % 2 === 1);
+        continue;
+      }
+      const e = EDGES.laja;
+      const scale = (r.h + 6) / (e.cuerpo - e.musgo);
+      const tile = (e.x1 - e.x0) * scale;
+      const from = r.x <= 2 ? r.x - tile * 0.35 : r.x;
+      const to = r.x + r.w >= w - 2 ? r.x + r.w + tile * 0.35 : r.x + r.w;
+      const n = Math.max(2, Math.ceil((to - from - tile) / (tile * 0.75)) + 1);
+      const step = (to - from - tile) / (n - 1);
+      for (let i = 0; i < n; i += 1) {
+        const image = this.edgePiece(e.name, from + i * step - e.x0 * scale, r.y - e.musgo * scale, scale);
+        image.setFlipX(i % 2 === 1);
+      }
+    }
+    // Grava: la tira de grava del autor (en diagonal, ≈ 19°, casi la misma pendiente) a lo largo
+    // de la ladera, encima de los escalones de la colisión.
+    for (const zone of this.room.gravel ?? []) {
+      if (!hasKit(this, 'grava_tira')) break;
+      const steps = this.room.solids.filter((r) => r.x >= zone.x - 5 && r.x < zone.x + zone.w && r.y >= zone.y - 5 && r.y < zone.y + zone.h);
+      if (steps.length < 2) continue;
+      steps.sort((a, b) => a.x - b.x);
+      const a = steps[0];
+      const b = steps[steps.length - 1];
+      const slope = (b.y - a.y) / (b.x + b.w - a.x);
+      const down = zone.dir >= 0 ? 1 : -1; // hacia dónde baja la ladera
+      for (let x = a.x + 120, i = 0; x < b.x + b.w - 120; x += 380, i += 1) {
+        const y = a.y + (x - a.x) * slope;
+        this.edgePiece('grava_tira', x, y + 34, 1, [0.5, 0.5]).setFlipX(down > 0).setDepth(DEPTH.ROCK + 0.35 + (i % 2) * 0.01);
+      }
+    }
+    // Techos: costados de roca irregular por los lados, una punta de roca redondeada con goteras
+    // en cada esquina de abajo, y musgo y raíces colgando de la panza, cada ≈ 260 px.
+    // (Lo que caería dentro de otra roca no se pone: dos techos pueden solaparse, como en la 15.)
+    const solids = this.room.solids.filter((x) => !x.shortcut);
+    const inside = (r, x, y) => solids.some((o) => o !== r && x > o.x + 4 && x < o.x + o.w - 4 && y > o.y + 4 && y < o.y + o.h - 4);
+    this.rockKinds().techos.forEach((r, k) => {
+      const bottom = r.y + r.h;
+      const sides = [];
+      if (r.x > 2) sides.push({ x: r.x, name: 'costado_izquierdo', dir: 1 });
+      if (r.x + r.w < w - 2) sides.push({ x: r.x + r.w, name: 'costado_derecho', dir: -1 });
+      for (const side of sides) {
+        if (!hasKit(this, side.name)) continue;
+        for (let y = Math.max(r.y, 0) - 40, i = 0; y < bottom - 120; y += 300, i += 1) {
+          if (inside(r, side.x - side.dir * 12, y + 150)) continue;
+          this.edgePiece(side.name, side.x + side.dir * 6, y, 0.9, [0.5, 0]).setFlipY(i % 2 === 1);
+        }
+        if (hasKit(this, 'colgante_roca')) {
+          this.edgePiece('colgante_roca', side.x - side.dir * 20, bottom - 60, 0.55, [side.dir > 0 ? 0 : 1, 0]).setFlipX(side.dir < 0);
+        }
+      }
+      // La panza: el borde de abajo del autor (roca irregular con goteras), encadenado y solapado.
+      if (hasKit(this, 'borde_inferior')) {
+        // De punta a punta de la panza, sin salirse al aire (contra la pared de la sala, sí sigue).
+        const tile = 673 * 0.8;
+        const from = r.x > 2 ? r.x + tile / 2 - 30 : 0;
+        const to = r.x + r.w < w - 2 ? r.x + r.w - tile / 2 + 30 : w + tile / 2;
+        for (let x = from, i = 0; x <= Math.max(from, to); x += tile * 0.78, i += 1) {
+          if (inside(r, x, bottom + 10)) continue;
+          this.edgePiece('borde_inferior', x, bottom - 30, 0.8, [0.5, 0]).setFlipX(i % 2 === 1).setDepth(DEPTH.ROCK + 0.32);
+        }
+      }
+      for (let x = Math.max(r.x, 0) + 90, i = k; x < Math.min(r.x + r.w, w) - 60; x += 240 + ((i * 53) % 70), i += 1) {
+        const name = HANGING[i % HANGING.length];
+        if (!hasKit(this, name) || inside(r, x, bottom + 10)) continue;
+        this.edgePiece(name, x, bottom - 18, 0.42 + ((i * 7) % 3) * 0.06, [0.5, 0]).setFlipX(i % 2 === 0);
+      }
+    });
+  }
+
+  /** Adornos del montaje del autor (la pista de los montañistas, el mechón de Killa…). */
+  placeDecor() {
+    const handled = /^(barrera_atajo|nudo_atajo|rompible_|recogible_|fogata|fuego)/;
+    for (const o of this.art.objects) {
+      if (handled.test(o.id)) continue;
+      this.fitImage(kitKey(o.archivo.replace(/^kit\/|\.png$/g, '')), o.rect).setDepth(DEPTH.ROCK + 0.7);
+    }
+  }
+
+  /**
+   * Una imagen dentro de un rectángulo del montaje, sin estirarla: escalada por el lado largo
+   * del rectángulo y apoyada en su base, centrada.
+   */
+  fitImage(key, [x, y, rw, rh], grow = 1) {
+    const image = this.add.image(x + rw / 2, y + rh, key).setOrigin(0.5, 1);
+    const frame = image.frame;
+    image.setScale((rh >= rw ? rh / frame.height : rw / frame.width) * grow);
+    return image;
   }
 
   /** Roca, repisas, trepaderas y agua; y las paredes del borde, salvo en las salidas. */
@@ -351,17 +980,25 @@ export default class Quebrada extends Phaser.Scene {
     const g = this.add.graphics().setDepth(DEPTH.ROCK);
 
     for (const s of room.solids) {
-      if (s.shortcut && this.isOpen(s.shortcut)) continue;
+      if (s.shortcut && this.isOpen(s.shortcut)) {
+        this.shortcutArt(s.shortcut, true); // con arte: la raíz abierta
+        continue;
+      }
       const block = this.addBlock(this.solids, s);
       if (s.shortcut) {
-        // La raíz que tapa el atajo: un enredo café, para que se reconozca de los dos lados.
-        const roots = this.add.graphics().setDepth(DEPTH.ROCK + 1);
-        roots.fillStyle(0x6b4a2e, 1).fillRect(s.x, s.y, s.w, s.h);
-        roots.lineStyle(6, 0x9c6b3c, 1);
-        for (let i = 0; i < 6; i += 1) roots.lineBetween(s.x, s.y + (s.h / 6) * i, s.x + s.w, s.y + (s.h / 6) * (i + 1));
+        // La raíz que tapa el atajo: un enredo café, para que se reconozca de los dos lados
+        // (con arte, el dibujo de la raíz cerrada).
+        let roots = this.shortcutArt(s.shortcut, false);
+        if (!roots) {
+          roots = this.add.graphics().setDepth(DEPTH.ROCK + 1);
+          roots.fillStyle(0x6b4a2e, 1).fillRect(s.x, s.y, s.w, s.h);
+          roots.lineStyle(6, 0x9c6b3c, 1);
+          for (let i = 0; i < 6; i += 1) roots.lineBetween(s.x, s.y + (s.h / 6) * i, s.x + s.w, s.y + (s.h / 6) * (i + 1));
+        }
         this.shortcutBlocks.push({ id: s.shortcut, block, roots, rect: s });
         continue;
       }
+      if (this.art) continue; // con arte, la roca ya está pintada en la capa del terreno
       g.fillStyle(ROCK, 1).fillRect(s.x, s.y, s.w, s.h);
       g.fillStyle(MOSS, 0.9).fillRect(s.x, s.y, s.w, 8); // el borde de arriba, con musgo
     }
@@ -370,14 +1007,49 @@ export default class Quebrada extends Phaser.Scene {
       block.body.checkCollision.down = false;
       block.body.checkCollision.left = false;
       block.body.checkCollision.right = false;
+      if (this.art) continue; // las raíces están pintadas
       g.fillStyle(0x8a6d4a, 1).fillRect(l.x, l.y, l.w, 24);
       g.fillStyle(MOSS, 0.9).fillRect(l.x, l.y, l.w, 6);
     }
     this.drawClimbs();
-    for (const wtr of room.water ?? []) {
+    for (const wtr of this.art ? [] : room.water ?? []) {
       this.add.rectangle(wtr.x + wtr.w / 2, wtr.y + wtr.h / 2, wtr.w, wtr.h, 0x3d7fb0, 0.65).setDepth(DEPTH.LEDGE);
     }
+    if (!this.art) this.drawSpikes(); // con arte, las espinas están pintadas
     this.buildBorders();
+  }
+
+  /**
+   * Espinas (raíces espinosas y puntas de roca oscura): oscuras con el filo rojizo, para que se
+   * distingan del terreno seguro antes de saltar. Lo que hace daño es justo lo que se ve.
+   */
+  drawSpikes() {
+    const g = this.add.graphics().setDepth(DEPTH.LEDGE + 1);
+    for (const s of this.room.spikes ?? []) {
+      const base = Math.min(14, s.h * 0.3);
+      g.fillStyle(0x24182a, 1).fillRect(s.x, s.y + s.h - base, s.w, base);
+      const n = Math.max(1, Math.round(s.w / 26));
+      const tw = s.w / n;
+      for (let i = 0; i < n; i += 1) {
+        const x = s.x + i * tw;
+        const tip = s.y + (i % 2 ? 6 : 0);
+        g.fillStyle(0x2e1f33, 1).fillTriangle(x, s.y + s.h - base, x + tw / 2, tip, x + tw, s.y + s.h - base);
+        g.lineStyle(3, 0xc4475a, 0.95).strokeTriangle(x, s.y + s.h - base, x + tw / 2, tip, x + tw, s.y + s.h - base);
+      }
+    }
+  }
+
+  /** El dibujo de la raíz de un atajo (cerrada o abierta) según el montaje de la sala; o null. */
+  shortcutArt(id, open) {
+    const o = this.art?.objects.find((x) => x.id === 'barrera_atajo');
+    const file = o && (open ? o.estadoAlterno : o.archivo);
+    if (!file) return null;
+    const key = kitKey(file.replace(/^kit\/|\.png$/g, ''));
+    if (!this.textures.exists(key)) return null;
+    const [x, y, rw, rh] = o.rect;
+    const vertical = rh >= rw;
+    const image = vertical ? this.fitImage(key, o.rect, 1.04) : this.fitImage(key, [x - rw * 0.05, y, rw * 1.1, rh]);
+    return image.setDepth(DEPTH.LEDGE + 0.6);
   }
 
   addBlock(group, { x, y, w, h }) {
@@ -388,6 +1060,7 @@ export default class Quebrada extends Phaser.Scene {
 
   drawClimbs() {
     this.climbGraphics?.destroy();
+    if (this.art) return; // con arte, la pared del hoyo se ve pintada
     const g = this.add.graphics().setDepth(DEPTH.LEDGE);
     for (const c of this.activeClimbs()) {
       // Raíces colgantes: rayas verdes a lo largo de la pared que se trepa.
@@ -421,6 +1094,7 @@ export default class Quebrada extends Phaser.Scene {
 
   /** Las notas del boceto y las flechas de cada salida. */
   drawLabels() {
+    if (this.art) return; // las notas del boceto son de la prueba con bloques
     const room = this.room;
     const style = textStyle({ fontSize: '30px', fontStyle: 'italic', color: CSS.CREAM, align: 'center' });
     for (const l of room.labels ?? []) {
@@ -448,7 +1122,7 @@ export default class Quebrada extends Phaser.Scene {
   /** La cortina de agua cae DELANTE de Inti (sala 12). */
   drawCurtain() {
     const c = this.room.curtain;
-    if (!c) return;
+    if (!c || this.art) return; // con arte, la cortina es una capa (delante de Inti)
     const water = this.add.rectangle(c.x + c.w / 2, c.y + c.h / 2, c.w, c.h, 0x9fd0ff, 0.38).setDepth(DEPTH.CURTAIN);
     this.tweens.add({ targets: water, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 });
   }
@@ -480,8 +1154,13 @@ export default class Quebrada extends Phaser.Scene {
       .filter((k) => !this.isOpen(k.shortcut))
       .map((k) => {
         const knot = this.add.container(k.x, k.y - 40).setDepth(DEPTH.LABEL - 1);
-        knot.add(this.add.circle(0, 0, 34, 0x6b4a2e).setStrokeStyle(6, 0x9c6b3c));
+        // Con arte: el nudo de raíz del autor, apoyado en el suelo.
+        const drawn = this.art && hasKit(this, 'nudo_raiz');
+        const mark = drawn ? this.add.image(0, 44, kitKey('nudo_raiz')).setOrigin(0.5, 1) : this.add.circle(0, 0, 34, 0x6b4a2e).setStrokeStyle(6, 0x9c6b3c);
+        if (drawn) mark.setScale(104 / mark.width);
+        knot.add(mark);
         knot.add(this.add.text(0, -60, 'E · Soltar la raíz', textStyle({ fontSize: '28px', color: CSS.GOLD })).setOrigin(0.5).setShadow(...TEXT_SHADOW));
+        if (drawn) knot.setDepth(DEPTH.LEDGE + 0.8); // el nudo va con el mundo (el aviso igual se lee)
         knot.list[1].setVisible(false);
         return { ...k, knot };
       });
@@ -514,7 +1193,9 @@ export default class Quebrada extends Phaser.Scene {
     k.knot.destroy();
     for (const s of this.shortcutBlocks.filter((b) => b.id === k.shortcut)) {
       s.block.destroy();
-      this.tweens.add({ targets: s.roots, alpha: 0, y: 40, duration: 600, onComplete: () => s.roots.destroy() });
+      this.tweens.add({ targets: s.roots, alpha: 0, y: s.roots.y + 40, duration: 600, onComplete: () => s.roots.destroy() });
+      const open = this.shortcutArt(s.id, true);
+      if (open) this.tweens.add({ targets: open, alpha: { from: 0, to: 1 }, duration: 600 });
     }
     this.player.climbZones = this.activeClimbs();
     this.drawClimbs();
@@ -538,11 +1219,11 @@ export default class Quebrada extends Phaser.Scene {
       if (e.side === 'top') return b.bottom < 0 && p.x >= e.from - 40 && p.x <= e.to + 40;
       return b.top > h && p.x >= e.from - 40 && p.x <= e.to + 40;
     });
-    if (exit) this.goTo(exit.room, exit.entry);
+    if (exit) this.goTo(exit.room, exit.entry, exit.side === 'top');
     else b.reset(this.lastSafe.x, this.lastSafe.y - 1); // se salió por donde no hay salida
   }
 
-  goTo(roomId, entry) {
+  goTo(roomId, entry, climbIn = false) {
     if (this.leaving) return;
     this.leaving = true;
     this.player.setEnabled(false);
@@ -553,7 +1234,7 @@ export default class Quebrada extends Phaser.Scene {
     this.state.piedras = this.inventory.piedras;
     saveState(this.state);
     this.cameras.main.fadeOut(180, 0, 0, 0);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ room: roomId, entry }));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ room: roomId, entry, from: this.roomId, climbIn }));
   }
 
   // ---------------------------------------------------------------- agua y suelo firme
@@ -571,10 +1252,27 @@ export default class Quebrada extends Phaser.Scene {
       }
       return;
     }
+    // Espinas: quitan un ovillo y devuelven a Inti a la última orilla segura (como en Hollow Knight).
+    const onSpikes = (this.room.spikes ?? []).some((r) => b.right > r.x + 6 && b.left < r.x + r.w - 6 && b.bottom > r.y + 8 && b.top < r.y + r.h);
+    if (onSpikes && !this.fainting) {
+      this.health.invulnerableUntil = 0; // las espinas siempre duelen, aunque acabe de recibir un golpe
+      this.health.hurt(this.time.now, 'espinas');
+      this.cameras.main.shake(160, 0.006);
+      if (this.fainting || this.health.life <= 0) return;
+      // Reaparece un poco más atrás del borde (lejos de las espinas) y queda quieto un instante,
+      // para que una tecla mantenida no lo vuelva a tirar.
+      const spike = (this.room.spikes ?? []).find((r) => b.right > r.x && b.left < r.x + r.w);
+      const away = spike ? Math.sign(this.lastSafe.x - (spike.x + spike.w / 2)) || 1 : 0;
+      b.reset(this.lastSafe.x + away * 40, this.lastSafe.y - 1);
+      p.setEnabled(false);
+      this.time.delayedCall(350, () => !this.leaving && p.setEnabled(true));
+      this.tweens.add({ targets: p, alpha: 0.35, duration: 90, yoyo: true, repeat: 4, onComplete: () => p.setAlpha(1) });
+      return;
+    }
     if (b.blocked.down || b.touching.down) this.lastSafe = { x: p.x, y: b.bottom };
     // Yana: si se queda atrás o cae fuera, aparece junto a Inti.
     const y = this.yana;
-    if (y?.body && (y.body.top > this.room.h || Math.abs(y.x - p.x) > 1400 || Math.abs(y.body.bottom - b.bottom) > 700)) y.appearNear(p);
+    if (y?.body?.enable && !y.waiting && (y.body.top > this.room.h || Math.abs(y.x - p.x) > 1400 || Math.abs(y.body.bottom - b.bottom) > 700)) y.appearNear(p);
   }
 
   // ---------------------------------------------------------------- lo que pasa en la sala
@@ -653,7 +1351,7 @@ export default class Quebrada extends Phaser.Scene {
       .setShadow(...TEXT_SHADOW)
       .setDepth(DEPTH.HUD);
     this.add
-      .text(GAME_WIDTH / 2, 92, `Capítulo 1 · La Bestia · ${row} · prueba con bloques`, textStyle({ fontSize: '26px', fontStyle: 'italic', color: CSS.GOLD }))
+      .text(GAME_WIDTH / 2, 92, `Capítulo 1 · La Bestia · ${row}${this.art ? '' : ' · prueba con bloques'}`, textStyle({ fontSize: '26px', fontStyle: 'italic', color: CSS.GOLD }))
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setShadow(...TEXT_SHADOW)
@@ -744,6 +1442,10 @@ export default class Quebrada extends Phaser.Scene {
     const dt = deltaMs / 1000;
     const c = this.player.controls;
     if (c.justPressed('book')) this.toggleMap();
+    if (!this.mapOpen && !this.leaving && c.justPressed('bag')) {
+      this.openBag();
+      return;
+    }
     if (this.mapOpen) {
       if (c.justPressed('pause')) this.toggleMap();
       return;
@@ -760,6 +1462,7 @@ export default class Quebrada extends Phaser.Scene {
     this.enemies.update(dt);
     this.updateKnots();
     this.updateFogata();
+    this.updatePickups();
     this.updateArena();
     this.updateWater();
     this.updateEvent();

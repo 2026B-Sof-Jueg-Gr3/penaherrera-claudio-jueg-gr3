@@ -196,12 +196,16 @@ export default class UI extends Phaser.Scene {
 
   /** El ovillo se deshace: tres cuadros del hilo soltándose y queda el aro vacío. */
   loseBalls(life) {
-    for (let i = life; i < this.shownLife; i += 1) {
+    // Solo los ovillos que existen (la vida puede bajar de 0 o pasar de los dibujados): un ovillo
+    // que no existe rompía el temporizador y con él todo el juego.
+    for (let i = Math.max(0, life); i < Math.min(this.shownLife, this.balls.length); i += 1) {
       const b = this.balls[i];
+      if (!b) continue;
       ['ovillo_deshacer_1', 'ovillo_deshacer_2', 'ovillo_deshacer_3'].forEach((frame, k) => {
-        this.time.delayedCall(k * 90, () => b.setTexture(hud(frame)));
+        this.time.delayedCall(k * 90, () => b.active && b.setTexture(hud(frame)));
       });
       this.time.delayedCall(300, () => {
+        if (!b.active) return;
         b.setTexture(hud('ovillo_vacio')).setAlpha(0);
         this.tweens.add({ targets: b, alpha: 1, duration: 260 });
       });
@@ -212,10 +216,11 @@ export default class UI extends Phaser.Scene {
 
   /** El ovillo se vuelve a enrollar: el cuadro "remendado" con un brillo y queda lleno. */
   gainBalls(life) {
-    for (let i = this.shownLife; i < life; i += 1) {
+    for (let i = Math.max(0, this.shownLife); i < Math.min(life, this.balls.length); i += 1) {
       const b = this.balls[i];
       const delay = (i - this.shownLife) * 120;
       this.time.delayedCall(delay, () => {
+        if (!b?.active) return;
         b.setTexture(hud('ovillo_curado')).setScale(this.ballScale * 0.6);
         this.tweens.add({ targets: b, scale: this.ballScale, duration: 260, ease: 'Back.easeOut' });
         const glow = this.add

@@ -117,7 +117,10 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
   /** Hechos que usan las decisiones (no se recalculan dentro de cada estado). */
   perceive() {
     const leader = this.inti.leader ?? this.inti; // si Inti va en Wayra, sigue a Wayra
-    const behind = leader.flipX ? 1 : -1; // queda del lado contrario a donde mira
+    let behind = leader.flipX ? 1 : -1; // queda del lado contrario a donde mira
+    // Si detrás de Inti no hay suelo (un hoyo, el borde por el que trepó), se pone delante.
+    const standing = leader.body?.enable && (leader.body.blocked.down || leader.body.touching.down);
+    if (standing && !this.groundAt(leader.x + behind * FOLLOW_DISTANCE, leader.body.bottom, 40)) behind = -behind;
     return {
       leader,
       targetX: leader.x + behind * FOLLOW_DISTANCE,
@@ -134,6 +137,7 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
 
   step(delta) {
     if (!this.enabled || !this.body) return;
+    if (this.waiting && this.waitForLeader()) return;
     const facts = this.perceive();
     if (this.state === STATE.ORDER) this.runOrder(facts, delta);
     else this.follow(facts, delta);
@@ -144,7 +148,18 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
   follow(facts, dt) {
     const dx = facts.targetX - this.x;
     const far = facts.distance > 420;
-    const speed = Math.abs(dx) < 24 ? 0 : (far ? RUN : WALK) * Math.sign(dx);
+    let speed = Math.abs(dx) < 24 ? 0 : (far ? RUN : WALK) * Math.sign(dx);
+    // Borde delante sin suelo: si Inti no está más abajo ni del otro lado, se queda en la orilla
+    // (antes caminaba hacia el hoyo, caía y reaparecía en bucle).
+    if (speed !== 0 && facts.onFloor) {
+      const dir = Math.sign(speed);
+      const ahead = this.x + dir * (this.body.width / 2 + 12);
+      if (!this.groundAt(ahead, this.body.bottom, 60)) {
+        const leaderBeyond = Math.sign(facts.leader.x - this.x) === dir && facts.distance > 140;
+        const leaderBelow = facts.leader.body.bottom > this.body.bottom + 40;
+        if (!leaderBeyond && !leaderBelow) speed = 0;
+      }
+    }
     this.body.setVelocityX(speed);
     if (speed !== 0) this.setFlipX(speed < 0);
     else this.setFlipX(facts.leader.x < this.x);
@@ -181,10 +196,65 @@ export default class Yana extends Phaser.Physics.Arcade.Sprite {
     if (this.stuckTime > 2) this.appearNear(facts.leader);
   }
 
-  /** Reaparece detrás de Inti con un pequeño destello. */
+  /** ¿Inti está parado en el suelo (no trepando ni en el aire)? Solo ahí se puede aparecer a su lado. */
+  leaderStanding(leader) {
+    const b = leader.body;
+    return !leader.climbing && Boolean(b?.enable) && (b.blocked.down || b.touching.down);
+  }
+
+  /**
+   * Espera mientras Inti trepa o va en el aire: se queda quieta abajo (o escondida, si no tiene
+   * dónde pararse, como al llegar trepando a otra sala) y aparece a su lado cuando él ya está
+   * arriba, de pie. Antes aparecía junto a Inti colgado y caía al vacío en bucle.
+   * Devuelve true mientras sigue esperando.
+   */
+  waitForLeader() {
+    const leader = this.inti.leader ?? this.inti;
+    if (!this.leaderStanding(leader)) {
+      if (this.body.enable) this.body.setVelocityX(0);
+      if (this.visible && this.body.enable) this.pickAnimation(this.body.blocked.down || this.body.touching.down);
+      return true;
+    }
+    this.waiting = false;
+    this.setVisible(true);
+    this.body.enable = true;
+    this.appearNear(leader);
+    return false;
+  }
+
+  /** Se queda esperando a Inti; `hide`: se esconde (sin cuerpo) hasta que él esté de pie. */
+  wait(hide = false) {
+    this.waiting = true;
+    this.state = this.state === STATE.ORDER ? STATE.FOLLOW : this.state;
+    this.order = null;
+    if (hide) {
+      this.setVisible(false);
+      this.body.stop();
+      this.body.enable = false;
+      this.label.setAlpha(0);
+    }
+  }
+
+  /** ¿Hay suelo firme justo debajo de (x, y)? Mira los cuerpos fijos (rocas, suelo). */
+  groundAt(x, y, depth = 10) {
+    const half = this.body.width / 4;
+    return this.scene.physics.overlapRect(x - half, y + 2, half * 2, depth, false, true).length > 0;
+  }
+
+  /** Reaparece detrás de Inti con un pequeño destello (si él está trepando o en el aire, lo espera). */
   appearNear(leader) {
+    if (!this.leaderStanding(leader)) {
+      // Si está en el suelo, espera ahí; si va cayendo (al vacío, fuera de la sala), se esconde.
+      this.wait(!(this.body.blocked.down || this.body.touching.down));
+      return;
+    }
+    // Detrás de Inti si ahí hay suelo; si no (p. ej. detrás queda el hoyo por el que subió),
+    // delante, o más cerca; y si no hay dónde, justo donde está él.
     const behind = leader.flipX ? 1 : -1;
-    this.body.reset(leader.x + behind * FOLLOW_DISTANCE, leader.body.bottom - 2);
+    const floorY = leader.body.bottom;
+    const spots = [behind * FOLLOW_DISTANCE, -behind * FOLLOW_DISTANCE, behind * 40, -behind * 40];
+    const dx = spots.find((d) => this.groundAt(leader.x + d, floorY)) ?? 0;
+    this.body.reset(leader.x + dx, floorY - 2);
     this.bestGap = undefined;
     this.stuckTime = 0;
     this.setAlpha(0);

@@ -1,0 +1,425 @@
+{
+  "sala": 9,
+  "nombre": "Ladera de grava",
+  "altura": "Pared media",
+  "dimensiones": [
+    3840,
+    1620
+  ],
+  "camara": [
+    1920,
+    1080
+  ],
+  "intiAltura": 120,
+  "descripcion": "Grava, montones de piedra suelta y espinas a media ladera.",
+  "guia": "guias/sala_09.svg",
+  "capas": [
+    {
+      "orden": 0,
+      "nombre": "fondo_de_altura",
+      "archivo": "capas_compartidas/A4_pared_media.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        2180,
+        1280
+      ],
+      "parallax": 0.05,
+      "animacion": null
+    },
+    {
+      "orden": 2,
+      "nombre": "niebla",
+      "archivo": "salas/sala_09/02_niebla.png",
+      "origen": [
+        0,
+        420
+      ],
+      "dimensiones": [
+        2393,
+        690
+      ],
+      "parallax": 0.28,
+      "animacion": "deriva_y_pulso"
+    },
+    {
+      "orden": 4,
+      "nombre": "pared_cercana",
+      "archivo": "salas/sala_09/04_pared_cercana.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1620
+      ],
+      "parallax": 0.8,
+      "animacion": null
+    },
+    {
+      "orden": 5,
+      "nombre": "luz_de_grietas",
+      "archivo": "salas/sala_09/05_luz_de_grietas.png",
+      "origen": [
+        115,
+        90
+      ],
+      "dimensiones": [
+        3557,
+        1498
+      ],
+      "parallax": 1,
+      "animacion": "pulso"
+    },
+    {
+      "orden": 6,
+      "nombre": "terreno",
+      "archivo": "salas/sala_09/06_terreno.png",
+      "origen": [
+        0,
+        390
+      ],
+      "dimensiones": [
+        3840,
+        1230
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 8,
+      "nombre": "espinas",
+      "archivo": "salas/sala_09/08_espinas.png",
+      "origen": [
+        2075,
+        936
+      ],
+      "dimensiones": [
+        175,
+        64
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 10,
+      "nombre": "vegetacion",
+      "archivo": "salas/sala_09/10_vegetacion.png",
+      "origen": [
+        265,
+        366
+      ],
+      "dimensiones": [
+        75,
+        38
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 13,
+      "nombre": "primer_plano",
+      "archivo": "salas/sala_09/13_primer_plano.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        4224,
+        1728
+      ],
+      "parallax": 1.2,
+      "animacion": null
+    }
+  ],
+  "objetos": [],
+  "conexiones": [
+    {
+      "rect": [
+        3400.0,
+        1596.0,
+        240.0,
+        24.0
+      ],
+      "etiqueta": "(sin vuelta) → sala 12"
+    }
+  ],
+  "puntosAparicion": [
+    [
+      150.0,
+      60.0
+    ]
+  ],
+  "territorios": [],
+  "kitUsado": [
+    "A8_luz_grietas",
+    "borde_superior",
+    "borde_superior_flores",
+    "colgante_musgo_1",
+    "colgante_raiz_1",
+    "costado_derecho",
+    "costado_izquierdo",
+    "espinas_roca",
+    "grava_tira",
+    "grieta_vertical",
+    "helechos",
+    "musgo_violeta",
+    "q1_niebla_tira",
+    "q1_roca_relleno",
+    "raices_pared",
+    "roca_columna_1",
+    "roca_columna_2",
+    "roca_fondo"
+  ],
+  "geometria": {
+    "roca": [
+      [
+        0.0,
+        400.0,
+        500.0,
+        1220.0
+      ],
+      [
+        500.0,
+        430.0,
+        87.5,
+        1190.0
+      ],
+      [
+        587.5,
+        460.0,
+        87.5,
+        1160.0
+      ],
+      [
+        675.0,
+        490.0,
+        87.5,
+        1130.0
+      ],
+      [
+        762.5,
+        520.0,
+        87.5,
+        1100.0
+      ],
+      [
+        850.0,
+        550.0,
+        87.5,
+        1070.0
+      ],
+      [
+        937.5,
+        580.0,
+        87.5,
+        1040.0
+      ],
+      [
+        1025.0,
+        610.0,
+        87.5,
+        1010.0
+      ],
+      [
+        1112.5,
+        640.0,
+        87.5,
+        980.0
+      ],
+      [
+        1200.0,
+        670.0,
+        87.5,
+        950.0
+      ],
+      [
+        1287.5,
+        700.0,
+        87.5,
+        920.0
+      ],
+      [
+        1375.0,
+        730.0,
+        87.5,
+        890.0
+      ],
+      [
+        1462.5,
+        760.0,
+        87.5,
+        860.0
+      ],
+      [
+        1550.0,
+        790.0,
+        87.5,
+        830.0
+      ],
+      [
+        1637.5,
+        820.0,
+        87.5,
+        800.0
+      ],
+      [
+        1725.0,
+        850.0,
+        87.5,
+        770.0
+      ],
+      [
+        1812.5,
+        880.0,
+        87.5,
+        740.0
+      ],
+      [
+        1900.0,
+        910.0,
+        87.5,
+        710.0
+      ],
+      [
+        1987.5,
+        940.0,
+        87.5,
+        680.0
+      ],
+      [
+        2075.0,
+        970.0,
+        87.5,
+        650.0
+      ],
+      [
+        2162.5,
+        1000.0,
+        87.5,
+        620.0
+      ],
+      [
+        2250.0,
+        1030.0,
+        87.5,
+        590.0
+      ],
+      [
+        2337.5,
+        1060.0,
+        87.5,
+        560.0
+      ],
+      [
+        2425.0,
+        1090.0,
+        87.5,
+        530.0
+      ],
+      [
+        2512.5,
+        1120.0,
+        87.5,
+        500.0
+      ],
+      [
+        2600.0,
+        1150.0,
+        87.5,
+        470.0
+      ],
+      [
+        2687.5,
+        1180.0,
+        87.5,
+        440.0
+      ],
+      [
+        2775.0,
+        1210.0,
+        87.5,
+        410.0
+      ],
+      [
+        2862.5,
+        1240.0,
+        87.5,
+        380.0
+      ],
+      [
+        2950.0,
+        1270.0,
+        87.5,
+        350.0
+      ],
+      [
+        3037.5,
+        1300.0,
+        87.5,
+        320.0
+      ],
+      [
+        3125.0,
+        1330.0,
+        87.5,
+        290.0
+      ],
+      [
+        3212.5,
+        1360.0,
+        87.5,
+        260.0
+      ],
+      [
+        3300.0,
+        1360.0,
+        100.0,
+        260.0
+      ],
+      [
+        3640.0,
+        1360.0,
+        200.0,
+        260.0
+      ]
+    ],
+    "raices": [],
+    "espinas": [
+      [
+        2075.0,
+        936.0,
+        87.5,
+        34.0
+      ],
+      [
+        2162.5,
+        966.0,
+        87.5,
+        34.0
+      ]
+    ],
+    "agua": [],
+    "grava": [
+      [
+        500.0,
+        300.0,
+        2900.0,
+        1100.0
+      ]
+    ],
+    "barrera": [],
+    "salidas": [
+      [
+        3400.0,
+        1596.0,
+        240.0,
+        24.0
+      ]
+    ]
+  },
+  "vista": "salas/sala_09/vista_montada.png"
+}

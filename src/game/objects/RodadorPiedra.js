@@ -35,7 +35,7 @@ const STATE = {
   HUYE: 'huye',
 };
 const CURLED = new Set([STATE.DUERME, STATE.RASPA, STATE.RUEDA]); // hecho bola: los golpes rebotan
-const KIND = { scale: 1, valor: 3, scrape: 0.8, roll: 600, pause: 1.7, walk: 60, cooldown: 1.4, wakeRadius: 280 };
+const KIND = { scale: 1, valor: 5, scrape: 0.5, roll: 660, pause: 1.0, walk: 60, cooldown: 0.4, wakeRadius: 300 };
 const GRAVITY = 2600;
 const ART = 'rodador_de_piedra';
 const ANIMS = {

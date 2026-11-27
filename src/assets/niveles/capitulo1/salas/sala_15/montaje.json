@@ -1,0 +1,179 @@
+{
+  "sala": 15,
+  "nombre": "Angostura",
+  "altura": "Fondo",
+  "dimensiones": [
+    3840,
+    1080
+  ],
+  "camara": [
+    1920,
+    1080
+  ],
+  "intiAltura": 120,
+  "descripcion": "Angostura con techo bajo y rastro hacia la derecha.",
+  "guia": "guias/sala_15.svg",
+  "capas": [
+    {
+      "orden": 0,
+      "nombre": "fondo_de_altura",
+      "archivo": "capas_compartidas/A6_lecho.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        2304,
+        1100
+      ],
+      "parallax": 0.05,
+      "animacion": null
+    },
+    {
+      "orden": 2,
+      "nombre": "niebla",
+      "archivo": "salas/sala_15/02_niebla.png",
+      "origen": [
+        0,
+        420
+      ],
+      "dimensiones": [
+        2415,
+        660
+      ],
+      "parallax": 0.28,
+      "animacion": "deriva_y_pulso"
+    },
+    {
+      "orden": 4,
+      "nombre": "pared_cercana",
+      "archivo": "salas/sala_15/04_pared_cercana.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1080
+      ],
+      "parallax": 0.8,
+      "animacion": null
+    },
+    {
+      "orden": 6,
+      "nombre": "terreno",
+      "archivo": "salas/sala_15/06_terreno.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        1080
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 10,
+      "nombre": "vegetacion",
+      "archivo": "salas/sala_15/10_vegetacion.png",
+      "origen": [
+        883,
+        826
+      ],
+      "dimensiones": [
+        1880,
+        38
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 11,
+      "nombre": "rastros_y_referencias",
+      "archivo": "salas/sala_15/11_rastros_y_referencias.png",
+      "origen": [
+        750,
+        819
+      ],
+      "dimensiones": [
+        1210,
+        50
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 13,
+      "nombre": "primer_plano",
+      "archivo": "salas/sala_15/13_primer_plano.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        4224,
+        1080
+      ],
+      "parallax": 1.2,
+      "animacion": null
+    }
+  ],
+  "objetos": [],
+  "conexiones": [],
+  "puntosAparicion": [
+    [
+      150.0,
+      860.0
+    ]
+  ],
+  "territorios": [],
+  "kitUsado": [
+    "barro_removido",
+    "borde_superior",
+    "borde_superior_flores",
+    "colgante_musgo_1",
+    "colgante_raiz_1",
+    "costado_izquierdo",
+    "grieta_vertical",
+    "helechos",
+    "huellas_garras",
+    "musgo_violeta",
+    "q1_niebla_tira",
+    "q1_roca_relleno",
+    "raices_pared",
+    "roca_columna_1",
+    "roca_columna_2",
+    "roca_fondo"
+  ],
+  "geometria": {
+    "roca": [
+      [
+        0.0,
+        860.0,
+        3840.0,
+        220.0
+      ],
+      [
+        2000.0,
+        0.0,
+        1840.0,
+        300.0
+      ],
+      [
+        2800.0,
+        0.0,
+        1040.0,
+        500.0
+      ]
+    ],
+    "raices": [],
+    "espinas": [],
+    "agua": [],
+    "grava": [],
+    "barrera": [],
+    "salidas": []
+  },
+  "vista": "salas/sala_15/vista_montada.png"
+}

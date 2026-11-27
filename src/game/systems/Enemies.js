@@ -36,7 +36,7 @@ function makeEnemy(scene, def, y) {
 const FLYING = new Set(['aleteo']);
 
 const HOE_REACH = 150;
-const TURN_MS = 2200; // entre un salto de la manada y el siguiente
+const TURN_MS = 900; //  entre un salto de la manada y el siguiente
 
 export default class Enemies {
   /**

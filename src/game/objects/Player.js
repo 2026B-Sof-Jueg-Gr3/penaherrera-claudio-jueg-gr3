@@ -376,7 +376,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   stepClimb(dt) {
     const body = this.body;
     const zone = this.climbing;
-    const vertical = (this.controls.isDown('down') ? 1 : 0) - (this.controls.isDown('up') ? 1 : 0);
+    // `autoClimb`: llega a la sala de arriba trepando por la pared del hoyo y sigue subiendo solo
+    // hasta salir (así el paso entre salas se ve continuo).
+    const vertical = this.autoClimb ? -1 : (this.controls.isDown('down') ? 1 : 0) - (this.controls.isDown('up') ? 1 : 0);
     this.setFlipX(zone.side < 0); // mira hacia la pared
     body.setVelocity(zone.side * 30, vertical * MOVE.CLIMB_SPEED); // pegado a la pared
     this.wasOnFloor = false;
@@ -394,14 +396,24 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     // Llegó arriba: se impulsa sobre la cima.
-    if (body.bottom <= zone.y + 6) {
+    // (Margen de 16 px: pegado a la pared, el roce con la esquina de arriba lo frena a unos 10 px
+    // de la cima y sin margen se quedaba colgado y se caía.)
+    if (body.bottom <= zone.y + 16) {
       this.climbing = null;
+      this.autoClimb = false;
+      // Primero lo asoma sobre el borde (si no, la esquina le corta el impulso de lado).
+      const lift = body.bottom - zone.y + 2;
+      if (lift > 0) body.reset(this.x, this.y - lift);
       body.setVelocity(zone.side * 240, -460);
+      this.lockSteerUntil = this.tick + 14; // que el impulso lo deje sobre el borde aunque no pulse nada
       this.squash(1.1, 0.9);
       return;
     }
     // Bajó hasta el suelo o se salió de la zona: suelta la pared.
-    if ((vertical > 0 && (body.blocked.down || body.touching.down)) || !this.touchingClimbZone()) this.climbing = null;
+    if ((vertical > 0 && (body.blocked.down || body.touching.down)) || !this.touchingClimbZone()) {
+      this.climbing = null;
+      this.autoClimb = false;
+    }
   }
 
   /**

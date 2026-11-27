@@ -1,0 +1,348 @@
+{
+  "sala": 5,
+  "nombre": "Escalones de roca",
+  "altura": "Cornisas",
+  "dimensiones": [
+    3840,
+    2160
+  ],
+  "camara": [
+    1920,
+    1080
+  ],
+  "intiAltura": 120,
+  "descripcion": "Terrazas, espinas de roca y salida al pozo.",
+  "guia": "guias/sala_05.svg",
+  "capas": [
+    {
+      "orden": 0,
+      "nombre": "fondo_de_altura",
+      "archivo": "capas_compartidas/A3_cornisas.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        2200,
+        1280
+      ],
+      "parallax": 0.05,
+      "animacion": null
+    },
+    {
+      "orden": 2,
+      "nombre": "niebla",
+      "archivo": "salas/sala_05/02_niebla.png",
+      "origen": [
+        0,
+        420
+      ],
+      "dimensiones": [
+        2154,
+        963
+      ],
+      "parallax": 0.28,
+      "animacion": "deriva_y_pulso"
+    },
+    {
+      "orden": 4,
+      "nombre": "pared_cercana",
+      "archivo": "salas/sala_05/04_pared_cercana.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        3840,
+        2160
+      ],
+      "parallax": 0.8,
+      "animacion": null
+    },
+    {
+      "orden": 5,
+      "nombre": "luz_de_grietas",
+      "archivo": "salas/sala_05/05_luz_de_grietas.png",
+      "origen": [
+        115,
+        90
+      ],
+      "dimensiones": [
+        3557,
+        2038
+      ],
+      "parallax": 1,
+      "animacion": "pulso"
+    },
+    {
+      "orden": 6,
+      "nombre": "terreno",
+      "archivo": "salas/sala_05/06_terreno.png",
+      "origen": [
+        0,
+        690
+      ],
+      "dimensiones": [
+        3840,
+        1470
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 8,
+      "nombre": "espinas",
+      "archivo": "salas/sala_05/08_espinas.png",
+      "origen": [
+        1700,
+        1280
+      ],
+      "dimensiones": [
+        170,
+        40
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 10,
+      "nombre": "vegetacion",
+      "archivo": "salas/sala_05/10_vegetacion.png",
+      "origen": [
+        329,
+        666
+      ],
+      "dimensiones": [
+        3047,
+        958
+      ],
+      "parallax": 1,
+      "animacion": null
+    },
+    {
+      "orden": 13,
+      "nombre": "primer_plano",
+      "archivo": "salas/sala_05/13_primer_plano.png",
+      "origen": [
+        0,
+        0
+      ],
+      "dimensiones": [
+        4224,
+        2376
+      ],
+      "parallax": 1.2,
+      "animacion": null
+    }
+  ],
+  "objetos": [
+    {
+      "id": "recogible_1",
+      "archivo": "kit/papa.png",
+      "rect": [
+        1367.5,
+        874.5,
+        45,
+        35
+      ],
+      "estadoAlterno": null,
+      "referencia": false,
+      "orden": 10
+    },
+    {
+      "id": "recogible_2",
+      "archivo": "kit/piedras.png",
+      "rect": [
+        2757.5,
+        1234.5,
+        45,
+        35
+      ],
+      "estadoAlterno": null,
+      "referencia": false,
+      "orden": 10
+    }
+  ],
+  "conexiones": [
+    {
+      "rect": [
+        0.0,
+        0.0,
+        24.0,
+        700.0
+      ],
+      "etiqueta": "→ sala 04"
+    },
+    {
+      "rect": [
+        3480.0,
+        2136.0,
+        160.0,
+        24.0
+      ],
+      "etiqueta": "→ sala 08"
+    }
+  ],
+  "puntosAparicion": [
+    [
+      150.0,
+      700.0
+    ],
+    [
+      3300.0,
+      1620.0
+    ]
+  ],
+  "territorios": [
+    [
+      650.0,
+      600.0,
+      1040.0,
+      540.0
+    ],
+    [
+      1880.0,
+      1000.0,
+      1220.0,
+      480.0
+    ],
+    [
+      1800.0,
+      760.0,
+      850.0,
+      390.0
+    ],
+    [
+      3000.0,
+      950.0,
+      840.0,
+      550.0
+    ]
+  ],
+  "kitUsado": [
+    "A8_luz_grietas",
+    "borde_superior",
+    "borde_superior_flores",
+    "colgante_musgo_1",
+    "colgante_raiz_1",
+    "costado_derecho",
+    "costado_izquierdo",
+    "espinas_roca",
+    "grieta_vertical",
+    "helechos",
+    "musgo_violeta",
+    "pajonal",
+    "papa",
+    "piedras",
+    "polylepis_medio",
+    "q1_niebla_tira",
+    "q1_roca_relleno",
+    "raices_pared",
+    "roca_columna_1",
+    "roca_columna_2",
+    "roca_fondo"
+  ],
+  "geometria": {
+    "roca": [
+      [
+        0.0,
+        700.0,
+        620.0,
+        1460.0
+      ],
+      [
+        620.0,
+        840.0,
+        380.0,
+        1320.0
+      ],
+      [
+        1000.0,
+        960.0,
+        180.0,
+        1200.0
+      ],
+      [
+        1180.0,
+        1100.0,
+        520.0,
+        1060.0
+      ],
+      [
+        1700.0,
+        1320.0,
+        170.0,
+        840.0
+      ],
+      [
+        1870.0,
+        1180.0,
+        480.0,
+        980.0
+      ],
+      [
+        2350.0,
+        1320.0,
+        250.0,
+        840.0
+      ],
+      [
+        2600.0,
+        1460.0,
+        500.0,
+        700.0
+      ],
+      [
+        3100.0,
+        1620.0,
+        380.0,
+        540.0
+      ],
+      [
+        3640.0,
+        1620.0,
+        200.0,
+        540.0
+      ],
+      [
+        1300.0,
+        940.0,
+        180.0,
+        40.0
+      ],
+      [
+        2700.0,
+        1300.0,
+        160.0,
+        40.0
+      ]
+    ],
+    "raices": [],
+    "espinas": [
+      [
+        1700.0,
+        1280.0,
+        170.0,
+        40.0
+      ]
+    ],
+    "agua": [],
+    "grava": [],
+    "barrera": [],
+    "salidas": [
+      [
+        0.0,
+        0.0,
+        24.0,
+        700.0
+      ],
+      [
+        3480.0,
+        2136.0,
+        160.0,
+        24.0
+      ]
+    ]
+  },
+  "vista": "salas/sala_05/vista_montada.png"
+}
