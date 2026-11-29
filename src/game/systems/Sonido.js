@@ -192,7 +192,11 @@ class SonidoAndino {
       this.toggle = document.createElement('button'); // (el kit pide un botón; el visible es el ♪ del juego)
       this.toggle.hidden = true;
       host.append(this.toggle);
-      this.menu = mountAudioMenu(host, this.kit, { assets: `${import.meta.env.BASE_URL}audio_kit/`, toggle: this.toggle });
+      // Los íconos están en public/audio_kit/ (la raíz del sitio) y el juego vive en /jugar/:
+      // se sube un nivel desde la página, igual que el fondo del menú (Preload.js). Con
+      // BASE_URL ('./') se buscaban en /jugar/audio_kit/ y en GitHub Pages salían rotos.
+      const iconos = new URL('../audio_kit/', window.location.href).href;
+      this.menu = mountAudioMenu(host, this.kit, { assets: iconos, toggle: this.toggle });
     }
     // Reloj de la música: programa las notas un poco por delante (no depende de los fotogramas).
     this.timer = window.setInterval(() => this.tick(), 30);
