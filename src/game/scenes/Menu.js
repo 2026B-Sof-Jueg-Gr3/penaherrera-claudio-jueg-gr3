@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import Sonido from '../systems/Sonido.js';
+import { addMusicButton } from '../ui/botonMusica.js';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, TEXT_SIZE } from '../config/scale.js';
 import { MENU_BINDINGS } from '../config/controls.js';
@@ -91,6 +92,7 @@ export default class Menu extends Phaser.Scene {
 
     this.createBackground();
     this.createAtmosphere();
+    addMusicButton(this, GAME_WIDTH - 70, 70); // volumen de la música
     this.createTitle();
     this.menuGroup = this.createOptions();
     this.creditsGroup = this.createCredits();

@@ -19,7 +19,38 @@
 // Sonido.efecto('salto', { vol, x }); Sonido.ambiente({ viento, agua, fuego }); Sonido.attach(scene)
 // para escuchar los eventos del juego ('hoe-hit', 'hurt', 'bark', 'sfx', …).
 
-const STORE = 'guagua.sonido.v1';
+import ambienteUrl from '../../assets/audio/musica/ambiente.mp3?url';
+import sala14Url from '../../assets/audio/musica/sala14.mp3?url';
+import narrativa1Url from '../../assets/audio/musica/narrativa_01.mp3?url';
+import narrativa2Url from '../../assets/audio/musica/narrativa_02.mp3?url';
+import ladridoUrl from '../../assets/audio/efectos/ladrido.mp3?url';
+import capitulo0Url from '../../assets/audio/efectos/capitulo_00.mp3?url';
+import capitulo1Url from '../../assets/audio/efectos/capitulo_01.mp3?url';
+import { GameAudio, mountAudioMenu } from '../ui/kitAudio/audio.js';
+import '../ui/kitAudio/audio.css';
+
+
+/**
+ * Pistas grabadas (las que pasa el autor): suenan en vez de la música sintetizada en los estados
+ * que las piden. «ambiente»: la música general (exploración y menú), recortada a 4 min de la
+ * versión de 1 hora; se repite en bucle con un fundido cruzado de 6 s (sin corte audible).
+ */
+// sala14: «Cambio de Sonido Sala 14» (recortado a 4 min de 31); narrativa1 / narrativa2: las
+// narrativas de los capítulos 0 («Narrativa 01», la apertura) y 1 («Narrativa 02», «Las malas
+// lunas»).
+const PISTAS = { ambiente: ambienteUrl, sala14: sala14Url, narrativa1: narrativa1Url, narrativa2: narrativa2Url };
+
+/**
+ * Efectos grabados del autor (suenan en vez del sintetizado del mismo nombre):
+ *   ladrido      «Ladrido perro» (22 s con varios ladridos): al cargar se separa en ladridos
+ *                sueltos y cada vez suena uno distinto (sin repetir el anterior)
+ *   capitulo_00 / capitulo_01   al empezar el capítulo 0 y el 1 (≈ 6 s; la música se agacha)
+ */
+const GRABADOS = { ladrido: ladridoUrl, capitulo_00: capitulo0Url, capitulo_01: capitulo1Url };
+/** Desde qué segundo empieza cada pista (la «Narrativa 01» trae 9 s de silencio al inicio). */
+const PISTA_INICIO = { narrativa1: 9 };
+const CRUCE = 6; //   segundos de fundido cruzado entre una vuelta y la siguiente
+const NIVEL_PISTA = 0.55; // la pista grabada viene más fuerte que la sintetizada
 const midi = (m) => 440 * 2 ** ((m - 69) / 12);
 const rand = (a, b) => a + Math.random() * (b - a);
 /** Variación de tono: ± `semis` semitonos. */
@@ -61,21 +92,21 @@ const FRASES = {
 
 /** Cada estado: tempo, compases de su ronda de acordes, y qué toca cada instrumento. */
 const ESTADOS = {
-  explora: { bpm: 78, acordes: ['Em', 'Em', 'G', 'D', 'Em', 'Am', 'Em', 'Em'], quena: 0.8, arpegio: true, bombo: 'pulso', rasgueo: 'pulso', dron: false, cadaFrase: 2 },
-  menu: { bpm: 92, acordes: ['Em', 'G', 'D', 'Em', 'Am', 'Em', 'B', 'Em'], quena: 0.9, arpegio: false, bombo: true, rasgueo: true, dron: false, cadaFrase: 1 },
-  peligro: { bpm: 126, acordes: ['Em', 'Em', 'D', 'Em', 'Am', 'Em', 'B', 'B'], quena: 1, arpegio: false, bombo: true, rasgueo: true, dron: true, cadaFrase: 1 },
-  escena: { bpm: 60, acordes: ['Em', 'Em', 'Am', 'B'], quena: 0.7, arpegio: false, bombo: 'latido', rasgueo: false, dron: true, cadaFrase: 1 },
+  explora: { pista: 'ambiente', bpm: 78, acordes: ['Em', 'Em', 'G', 'D', 'Em', 'Am', 'Em', 'Em'], quena: 0.8, arpegio: true, bombo: 'pulso', rasgueo: 'pulso', dron: false, cadaFrase: 2 },
+  menu: { pista: 'ambiente', bpm: 92, acordes: ['Em', 'G', 'D', 'Em', 'Am', 'Em', 'B', 'Em'], quena: 0.9, arpegio: false, bombo: true, rasgueo: true, dron: false, cadaFrase: 1 },
+  peligro: { pista: 'ambiente', bpm: 126, acordes: ['Em', 'Em', 'D', 'Em', 'Am', 'Em', 'B', 'B'], quena: 1, arpegio: false, bombo: true, rasgueo: true, dron: false, cadaFrase: 1 },
+  sala14: { pista: 'sala14' },
+  narrativa1: { pista: 'narrativa1' },
+  narrativa2: { pista: 'narrativa2' },
+  escena: { pista: 'sala14', bpm: 60, acordes: ['Em', 'Em', 'Am', 'B'], quena: 0.7, arpegio: false, bombo: 'latido', rasgueo: false, dron: false, cadaFrase: 1 },
 };
 
 class SonidoAndino {
   constructor() {
     this.ctx = null;
-    this.vol = { master: 0.85, musica: 0.7, efectos: 0.85, ambiente: 0.6, interfaz: 0.7 };
-    try {
-      Object.assign(this.vol, JSON.parse(window.localStorage.getItem(STORE)) ?? {});
-    } catch {
-      /* sin almacenamiento: valores por defecto */
-    }
+    // Los volúmenes los maneja el kit de audio del autor (src/game/ui/kitAudio): general, música y
+    // efectos (0–100), silenciar y restablecer; se guardan en localStorage ('guagua.audio.v1').
+    this.kit = new GameAudio('guagua.audio.v1');
     this.estado = null;
     this.pendiente = undefined;
     this.intensidad = 0;
@@ -118,7 +149,15 @@ class SonidoAndino {
     this.bus.eco = gain(0.32, this.bus.master);
     this.reverb.connect(this.bus.eco);
     this.noise = this.noiseBuffer(2);
-    for (const name of Object.keys(this.vol)) this.applyVolume(name);
+    // El kit le da a cada canal su volumen efectivo (general × canal, 0..1); aquí se eleva al
+    // cuadrado (skill audio-design: así el cambio se oye en todo el recorrido) y va a su bus. Los
+    // efectos, el ambiente y la interfaz siguen al canal de efectos.
+    const aplicar = (buses) => (v) => {
+      for (const b of buses) this.bus[b].gain.setTargetAtTime(v * v, ctx.currentTime, 0.05);
+      for (const fn of this.oyentes ?? []) fn();
+    };
+    this.kit.register(aplicar(['musica']), 'music');
+    this.kit.register(aplicar(['efectos', 'ambiente', 'interfaz']), 'sfx');
 
     // Desbloqueo: el navegador suspende el audio hasta que el jugador toca o pulsa algo.
     const resume = () => {
@@ -126,36 +165,49 @@ class SonidoAndino {
     };
     window.addEventListener('pointerdown', resume, { passive: true });
     window.addEventListener('keydown', resume);
-    // M: silencio total (se guarda).
+    // M: silenciar / activar el sonido (el del kit: no cambia los niveles guardados).
     window.addEventListener('keydown', (e) => {
-      if (e.code !== 'KeyM' || e.repeat) return;
-      this.silencio = !this.silencio;
-      this.applyVolume('master');
+      if (e.code !== 'KeyM' || e.repeat || this.menuAbierto()) return;
+      this.kit.mute();
     });
+    // El panel de sonido del kit, sobre el juego (lo abre el botón ♪ del HUD y del menú).
+    const host = document.getElementById('game');
+    if (host) {
+      this.toggle = document.createElement('button'); // (el kit pide un botón; el visible es el ♪ del juego)
+      this.toggle.hidden = true;
+      host.append(this.toggle);
+      this.menu = mountAudioMenu(host, this.kit, { assets: `${import.meta.env.BASE_URL}audio_kit/`, toggle: this.toggle });
+    }
     // Reloj de la música: programa las notas un poco por delante (no depende de los fotogramas).
     this.timer = window.setInterval(() => this.tick(), 30);
+    this.buffers = {};
+    for (const name of Object.keys(PISTAS)) this.cargarPista(name);
+    this.grabados = {};
+    for (const name of Object.keys(GRABADOS)) this.cargarGrabado(name);
   }
 
   // ------------------------------------------------------------------ volumen
 
-  /** Volumen de un bus (0..1 del ajuste; se eleva al cuadrado; 0 es silencio). Se guarda. */
-  setVolume(name, slider01) {
-    this.vol[name] = Math.min(1, Math.max(0, slider01));
-    try {
-      window.localStorage.setItem(STORE, JSON.stringify(this.vol));
-    } catch {
-      /* sin almacenamiento */
-    }
-    this.applyVolume(name);
+  /** Abre o cierra el panel de sonido del kit. */
+  toggleMenu() {
+    this.init();
+    this.menu?.open(this.menu.root.querySelector('.audio-panel').hidden);
   }
 
-  applyVolume(name) {
-    if (!this.ctx) return;
-    const node = this.bus[name === 'master' ? 'master' : name];
-    if (!node) return;
-    const v = this.vol[name] ?? 1;
-    const g = name === 'master' ? (this.silencio ? 0 : 0.8 * v * v) : v * v;
-    node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.05);
+  /** ¿Está abierto el panel? (mientras tanto, el juego no debería leer las teclas). */
+  menuAbierto() {
+    return Boolean(this.menu && !this.menu.root.querySelector('.audio-panel').hidden);
+  }
+
+  /** Avisa cuando cambian los volúmenes (el botón ♪ redibuja su estado). Devuelve cómo quitarlo. */
+  onChange(fn) {
+    (this.oyentes ??= new Set()).add(fn);
+    return () => this.oyentes.delete(fn);
+  }
+
+  /** Estado del kit: { master, music, sfx, muted } (0–100). */
+  get niveles() {
+    return this.kit.state;
   }
 
   /** Agacha la música un momento (golpes fuertes, rugidos): -9 dB y vuelve en 0.6 s. */
@@ -389,11 +441,98 @@ class SonidoAndino {
     this.bus.pulso.gain.setTargetAtTime(pulso, this.ctx.currentTime, 0.4);
   }
 
+  // ------------------------------------------------------------------ pistas grabadas
+
+  /** Descarga y decodifica una pista (una vez). Si ya tocaba, empieza a sonar. */
+  async cargarPista(name) {
+    try {
+      const data = await (await fetch(PISTAS[name])).arrayBuffer();
+      this.buffers[name] = await this.ctx.decodeAudioData(data);
+      if (this.estado && ESTADOS[this.estado].pista === name) this.startPista(name, this.ctx.currentTime + 0.1);
+    } catch {
+      /* sin la pista: sigue la música sintetizada */
+    }
+  }
+
+  /** Carga un efecto grabado; el ladrido se separa en ladridos sueltos. */
+  async cargarGrabado(name) {
+    try {
+      const data = await (await fetch(GRABADOS[name])).arrayBuffer();
+      const buf = await this.ctx.decodeAudioData(data);
+      this.grabados[name] = { buf, partes: name === 'ladrido' ? cortes(buf) : [[0, buf.duration]] };
+    } catch {
+      /* sin el archivo: sigue el sonido sintetizado */
+    }
+  }
+
+  /** Toca un efecto grabado (una de sus partes, distinta de la anterior). */
+  tocarGrabado(name, vol, bus) {
+    const g = this.grabados[name];
+    const partes = g.partes.length ? g.partes : [[0, g.buf.duration]];
+    let i = Math.floor(Math.random() * partes.length);
+    if (partes.length > 1 && i === g.ultima) i = (i + 1) % partes.length;
+    g.ultima = i;
+    const [desde, hasta] = partes[i];
+    const src = this.ctx.createBufferSource();
+    src.buffer = g.buf;
+    src.playbackRate.value = name === 'ladrido' ? rand(0.95, 1.05) : 1; // (un poco de variación)
+    const amp = this.ctx.createGain();
+    amp.gain.value = vol;
+    src.connect(amp);
+    this.out(amp, bus, name === 'ladrido' ? 0.15 : 0);
+    const t = this.ctx.currentTime + 0.005;
+    src.start(t, desde, hasta - desde);
+  }
+
+  startPista(name, t) {
+    if (this.pista?.name === name) return;
+    this.stopPista(t);
+    if (!this.buffers?.[name]) return; // aún cargando: empieza al terminar de cargar
+    this.pista = { name, next: t, first: true, gains: [] };
+  }
+
+  stopPista(t = this.ctx.currentTime) {
+    if (!this.pista) return;
+    for (const { g, src } of this.pista.gains) {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setTargetAtTime(0.0001, t, 0.5);
+      src.stop(t + 3);
+    }
+    this.pista = null;
+  }
+
+  /** Programa la vuelta siguiente de la pista antes de que termine la actual (fundido cruzado). */
+  tickPista(now) {
+    const p = this.pista;
+    if (!p) return;
+    const buf = this.buffers[p.name];
+    while (p.next < now + 1) {
+      const t = p.next;
+      const inicio = PISTA_INICIO[p.name] ?? 0;
+      const dur = buf.duration - inicio;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const g = this.ctx.createGain();
+      const fadeIn = p.first ? 2 : CRUCE;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(NIVEL_PISTA, t + fadeIn);
+      g.gain.setValueAtTime(NIVEL_PISTA, t + dur - CRUCE);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      src.connect(g).connect(this.bus.musica);
+      src.start(t, inicio);
+      src.stop(t + dur + 0.1);
+      p.gains = [...p.gains.filter((x) => x.end > now), { g, src, end: t + dur }];
+      p.first = false;
+      p.next = t + dur - CRUCE;
+    }
+  }
+
   /** Reloj: programa los compases que entran en la ventana de 0.15 s por delante. */
   tick() {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
+    this.tickPista(now);
     if (this.nextBar === undefined || this.nextBar < now - 0.5) this.nextBar = now + 0.05;
     while (this.nextBar < now + 0.15) this.scheduleBar(this.nextBar);
   }
@@ -412,10 +551,17 @@ class SonidoAndino {
       this.frase = null;
       if (this.estado && ESTADOS[this.estado].dron) this.startDron();
       else this.stopDron();
+      // La pista grabada (si el estado la pide) en vez de los instrumentos sintetizados.
+      const pista = this.estado && ESTADOS[this.estado].pista;
+      if (pista && this.buffers?.[pista]) this.startPista(pista, t);
+      else if (!pista) this.stopPista(t);
       this.bus.pulso.gain.setValueAtTime(this.estado && ESTADOS[this.estado].bombo === 'pulso' ? Math.min(1, this.intensidad * 1.4) : 1, t);
     }
     const st = this.estado && ESTADOS[this.estado];
-    if (!st) {
+    // (Por pedido del autor, toda la música es su pista: los instrumentos andinos sintetizados ya
+    // no suenan, ni mientras la pista carga.)
+    if (!st || st.pista) {
+      // Sin música, o suena la pista grabada: el reloj sigue para el próximo cambio.
       this.nextBar = t + 0.5;
       return;
     }
@@ -504,18 +650,44 @@ class SonidoAndino {
         return { f, g };
       };
       const viento = make('bandpass', 520, 0.9);
-      // El viento sube y baja (ráfagas lentas).
+      // El viento sube y baja (ráfagas lentas) y cambia de tono con cada ráfaga.
       const lfo = ctx.createOscillator();
       lfo.frequency.value = 0.09;
       const lg = ctx.createGain();
       lg.gain.value = 260;
       lfo.connect(lg).connect(viento.f.frequency);
       lfo.start();
+      // Rumor grave del valle y silbido agudo entre las rocas (con su propio vaivén).
+      const rumor = make('lowpass', 220, 0.7);
+      const silbido = make('bandpass', 1700, 9);
+      const lfo2 = ctx.createOscillator();
+      lfo2.frequency.value = 0.05;
+      const lg2 = ctx.createGain();
+      lg2.gain.value = 500;
+      lfo2.connect(lg2).connect(silbido.f.frequency);
+      lfo2.start();
+      // Ráfagas: el volumen de todo el viento respira (0.6 a 1).
+      const rafaga = ctx.createOscillator();
+      rafaga.frequency.value = 0.13;
+      const rg = ctx.createGain();
+      rg.gain.value = 0.4;
+      this.vientoMaestro = ctx.createGain();
+      this.vientoMaestro.gain.value = 0.6;
+      rafaga.connect(rg).connect(this.vientoMaestro.gain);
+      rafaga.start();
+      for (const capa of [viento, rumor, silbido]) {
+        capa.g.disconnect();
+        capa.g.connect(this.vientoMaestro);
+      }
+      this.out(this.vientoMaestro, 'ambiente', 0.15);
+      this.vientoCapas = { rumor, silbido };
       const agua = make('lowpass', 900, 0.5);
       const burbujas = make('bandpass', 1900, 3);
       this.amb = { viento, agua, burbujas, fuego: 0 };
     }
-    this.amb.viento.g.gain.setTargetAtTime(0.11 * viento, t, 1);
+    this.amb.viento.g.gain.setTargetAtTime(0.12 * viento, t, 1);
+    this.vientoCapas.rumor.g.gain.setTargetAtTime(0.18 * viento, t, 1);
+    this.vientoCapas.silbido.g.gain.setTargetAtTime(0.025 * viento, t, 1);
     this.amb.agua.g.gain.setTargetAtTime(0.16 * agua, t, 1);
     this.amb.burbujas.g.gain.setTargetAtTime(0.035 * agua, t, 1);
     this.amb.fuego = fuego;
@@ -541,7 +713,15 @@ class SonidoAndino {
   efecto(name, { vol = 1 } = {}) {
     this.init();
     const fx = EFECTOS[name];
-    if (!this.ctx || !fx || this.ctx.state !== 'running' || this.voces > 24) return;
+    if (!this.ctx || this.ctx.state !== 'running' || this.voces > 24) return;
+    if (this.grabados?.[name]) {
+      // El grabado del autor. Los de inicio de capítulo agachan la música mientras suenan.
+      const capitulo = name.startsWith('capitulo');
+      if (capitulo) this.duck(this.grabados[name].buf.duration);
+      this.tocarGrabado(name, vol * (capitulo ? 0.9 : 0.8), 'efectos');
+      return;
+    }
+    if (!fx) return;
     this.voces += 1;
     window.setTimeout(() => (this.voces -= 1), 400);
     fx(this, this.ctx.currentTime + 0.005, vol * rand(0.85, 1.05));
@@ -572,6 +752,40 @@ class SonidoAndino {
     on('yana-dug', () => this.efecto('escarbar'));
     on('spit', () => this.efecto('escupida'));
   }
+}
+
+/**
+ * Separa una grabación con varios golpes (los ladridos) en partes: ventanas de 10 ms con su
+ * volumen; una parte es un tramo que pasa del 22 % del pico (juntando huecos de menos de 0.12 s),
+ * con un poco de aire antes y después.
+ */
+function cortes(buf) {
+  const d = buf.getChannelData(0);
+  const win = Math.round(buf.sampleRate * 0.01);
+  const env = [];
+  for (let i = 0; i < d.length; i += win) {
+    let sum = 0;
+    for (let j = i; j < Math.min(i + win, d.length); j += 1) sum += d[j] * d[j];
+    env.push(Math.sqrt(sum / win));
+  }
+  const peak = Math.max(...env);
+  const umbral = peak * 0.22;
+  const partes = [];
+  let ini = -1;
+  let ultimo = -1;
+  env.forEach((v, k) => {
+    if (v >= umbral) {
+      if (ini < 0 || k - ultimo > 12) {
+        if (ini >= 0) partes.push([ini, ultimo]);
+        ini = k;
+      }
+      ultimo = k;
+    }
+  });
+  if (ini >= 0) partes.push([ini, ultimo]);
+  return partes
+    .filter(([a, b]) => b - a >= 8) // al menos 80 ms
+    .map(([a, b]) => [Math.max(0, a * 0.01 - 0.03), Math.min(buf.duration, b * 0.01 + 0.15)]);
 }
 
 // ------------------------------------------------------------------ catálogo de efectos
@@ -620,12 +834,28 @@ const EFECTOS = {
     burst(s, t, { freq: vary(380), peak: 0.32 * v, r: 0.12 });
     tone(s, t, { from: 90, to: 50, peak: 0.2 * v, a: 0.002, hold: 0, r: 0.12, eco: 0 });
   },
-  paso: (s, t, v) => burst(s, t, { type: 'bandpass', freq: vary(1300, 2), q: 1.5, peak: 0.06 * v, r: 0.05, eco: 0 }),
+  paso: (s, t, v) => {
+    s.pie = !s.pie; // izquierdo / derecho: tonos un poco distintos
+    const base = s.pie ? 1 : 0.88;
+    burst(s, t, { type: 'lowpass', freq: vary(420 * base, 2), q: 0.8, peak: 0.13 * v, a: 0.002, hold: 0.005, r: 0.07, eco: 0 }); // golpe sordo del pie
+    burst(s, t + 0.012, { type: 'bandpass', freq: vary(2600 * base, 3), q: 0.9, peak: 0.05 * v, a: 0.003, hold: 0.01, r: 0.06, eco: 0 }); // grava que cruje
+    if (Math.random() < 0.35) burst(s, t + rand(0.03, 0.06), { type: 'highpass', freq: 4200, q: 0.7, peak: 0.02 * v, r: 0.03, eco: 0 }); // piedrita
+  },
   trepar: (s, t, v) => burst(s, t, { type: 'bandpass', freq: vary(2400, 2), q: 2, peak: 0.05 * v, a: 0.01, r: 0.08, eco: 0 }),
   azadon: (s, t, v) => burst(s, t, { type: 'bandpass', freq: vary(900), sweep: 2600, q: 2, peak: 0.13 * v, a: 0.02, hold: 0.02, r: 0.1 }),
   golpe: (s, t, v) => {
-    burst(s, t, { freq: vary(1400), peak: 0.35 * v, r: 0.09 });
-    tone(s, t, { type: 'triangle', from: vary(180), to: 70, peak: 0.25 * v, a: 0.002, hold: 0, r: 0.14 });
+    // Golpe de azadón que acierta: chasquido seco, cuerpo grave y un poco de eco de la quebrada.
+    burst(s, t, { type: 'highpass', freq: vary(2400), q: 0.8, peak: 0.22 * v, a: 0.001, hold: 0.004, r: 0.04 });
+    burst(s, t, { freq: vary(900), peak: 0.38 * v, r: 0.1, eco: 0.25 });
+    tone(s, t, { type: 'triangle', from: vary(190), to: 60, peak: 0.3 * v, a: 0.002, hold: 0, r: 0.16 });
+    s.duck(0.15);
+  },
+  // El enemigo vencido: golpe final, su forma se deshace en un soplo y queda un brillo que sube.
+  derrota: (s, t, v) => {
+    tone(s, t, { type: 'sine', from: 140, to: 45, peak: 0.45 * v, a: 0.003, hold: 0.03, r: 0.35, eco: 0.3 });
+    burst(s, t + 0.05, { type: 'bandpass', freq: 1800, sweep: 300, q: 1.2, peak: 0.22 * v, a: 0.02, hold: 0.1, r: 0.7, eco: 0.6 });
+    [E5, G5, B4 + 12, E5 + 12].forEach((m, i) => tone(s, t + 0.25 + i * 0.09, { from: midi(m), peak: 0.05 * v, a: 0.005, hold: 0.02, r: 0.6, eco: 0.8 }));
+    s.duck(0.6);
   },
   piedra: (s, t, v) => burst(s, t, { type: 'bandpass', freq: vary(1800), sweep: 700, q: 3, peak: 0.1 * v, a: 0.01, r: 0.25 }),
   dolor: (s, t, v) => {

@@ -3,6 +3,7 @@ import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/scale.js';
 import { textStyle, TEXT_SHADOW } from '../ui/theme.js';
 import { radialTexture } from '../ui/textures.js';
+import { addMusicButton } from '../ui/botonMusica.js';
 
 // Interfaz del juego encima del nivel (flujo.md §2, estetica.md §7). Sin barras ni números:
 //   - arriba a la izquierda, el medallón con la cara de Inti (normal, con frío o cansado) y la
@@ -75,6 +76,8 @@ export default class UI extends Phaser.Scene {
     }
     this.createInventory();
     this.createTask();
+    // Volumen de la música (arriba a la derecha): cada clic lo baja un paso.
+    addMusicButton(this, GAME_WIDTH - 70, 70);
     this.toast = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 150, '', textStyle({ fontSize: '32px', fontStyle: 'italic' }))
       .setOrigin(0.5)

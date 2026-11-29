@@ -110,6 +110,7 @@ export default class Enemies {
     scene.time.delayedCall(900, () => puff.destroy());
     wolf.setAlpha(0);
     scene.tweens.add({ targets: wolf, alpha: 1, duration: 500 });
+    scene.events.emit('enemy-spawned', wolf); // (la luz de la sala lo sigue)
     return wolf;
   }
 
@@ -124,6 +125,7 @@ export default class Enemies {
   }
 
   onFled(wolf) {
+    this.scene.events.emit('sfx', 'derrota', { vol: wolf.def.boss ? 1.3 : 1 });
     this.scene.events.emit('sfx', wolf.def.boss ? 'rugido' : wolf.def.kind === 'sombra' ? 'aullido' : wolf.def.kind === 'aleteo' ? 'aleteo_herido' : 'rodador_herido');
     this.list = this.list.filter((w) => w !== wolf);
     wolf.destroy();

@@ -6,7 +6,7 @@ import { MOVE } from '../config/movement.js';
 import { InputController } from '../systems/Input.js';
 import { textStyle, TEXT_SHADOW } from '../ui/theme.js';
 import { radialTexture } from '../ui/textures.js';
-import { hasSprites, setupCharacterSprite, spriteMetrics } from './characterSprites.js';
+import { hasSprites, setupCharacterSprite, spriteMetrics, FEET_SINK } from './characterSprites.js';
 
 // Wayra, la llama vieja y terca (personajes.md §5–6, mecanicas.md §4).
 //   Sin jinete: se queda cerca de su lugar mascando paja; si Inti la llama (R), va hacia él,
@@ -148,13 +148,16 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
     if (this.inti.climbing) return;
     const near = Math.abs(this.x - this.inti.x) < MOUNT_RANGE && Math.abs(this.body.bottom - this.inti.body.bottom) < 80;
     if (near) {
+      // (Solo con las patas en el suelo: montarla en el aire la hacía atravesar el piso.)
+      if (!(this.body.blocked.down || this.body.touching.down)) return;
       this.mount();
     } else {
       // Terca: una de cada tres veces se hace rogar un momento.
       const delay = Phaser.Math.Between(0, 2) === 0 ? 900 : 0;
       this.say(delay ? '*te mira con desprecio*' : '*viene*');
       this.scene.time.delayedCall(delay, () => {
-        if (!this.mounted) {
+        // (Solo si sigue pastando: si Inti ya empezó a subirse, la llamada tardía ya no cuenta.)
+        if (this.state === STATE.IDLE) {
           this.state = STATE.CALLED;
           this.bestGap = undefined;
           this.stuckTime = 0;
@@ -168,6 +171,32 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
    * hace falta) y la secuencia se reproduce al revés (de parado al lado a montado); al
    * terminar, galopa con los cuadros de montada.
    */
+  /**
+   * Cambia de hoja de cuadros sin mover las patas: el cuerpo nuevo queda con su pie donde estaba
+   * el anterior. (Las hojas de subir y de montada tienen otro tamaño de cuadro y el cuerpo se
+   * hundía en la roca; en el suelo de la quebrada eso la hacía atravesar el piso.)
+   */
+  setSheet(character, feet = this.body.bottom) {
+    setupCharacterSprite(this, character, BODY);
+    // Primero el cuadro de la hoja nueva (el cuerpo se mide sobre el cuadro que se ve: con el
+    // último cuadro de la hoja anterior quedaba corrido).
+    if (this.scene.anims.exists(`${character}-espera`)) this.play(`${character}-espera`, true);
+    // El dibujo pisa FEET_SINK px por debajo del cuerpo (setupCharacterSprite): con los pies del
+    // dibujo ahí, el cuerpo queda apoyado justo en `feet`.
+    this.body.reset(this.x, feet + FEET_SINK);
+  }
+
+  /** Mientras sube o baja Inti, el cuerpo de la llama queda quieto (sin caer ni chocar). */
+  holdBody(on) {
+    if (on) {
+      this.feet = this.body.bottom;
+      this.body.setVelocity(0, 0);
+      this.body.enable = false;
+    } else {
+      this.body.enable = true;
+    }
+  }
+
   mount() {
     this.say('');
     this.body.setVelocityX(0);
@@ -177,6 +206,7 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
     }
     this.setFlipX(this.inti.x > this.x); // Inti queda del lado de la cola
     this.state = STATE.CLIMBING_ON;
+    this.holdBody(true);
     setupCharacterSprite(this, 'wayra_subir', BODY);
     this.inti.setRiding(this); // desde ya: Inti va dibujado en los cuadros de la llama
     this.anims.timeScale = 1; // a su ritmo (no al del paso lento de cuando pasta)
@@ -185,9 +215,11 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
   }
 
   finishMount() {
+    const feet = this.body.enable ? this.body.bottom : this.feet;
     this.state = STATE.MOUNTED;
+    this.holdBody(false);
     // Con los cuadros de montada, Inti va dibujado en ellos: su propio sprite se esconde.
-    if (this.ridden) setupCharacterSprite(this, 'wayra_montada', BODY);
+    if (this.ridden) this.setSheet('wayra_montada', feet);
     if (!this.inti.riding) this.inti.setRiding(this);
     this.scene.events.emit('wayra-mounted', true);
   }
@@ -200,6 +232,7 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     this.state = STATE.CLIMBING_OFF;
+    this.holdBody(true);
     setupCharacterSprite(this, 'wayra_subir', BODY);
     this.anims.timeScale = 1; // a su ritmo (no al del paso lento de cuando pasta)
     this.play('wayra_subir-bajar');
@@ -207,9 +240,11 @@ export default class Wayra extends Phaser.Physics.Arcade.Sprite {
   }
 
   finishDismount(dropX) {
+    const feet = this.body.enable ? this.body.bottom : this.feet;
     this.state = STATE.IDLE;
     this.home = this.x;
-    if (this.ridden) setupCharacterSprite(this, 'wayra', BODY);
+    this.holdBody(false);
+    if (this.ridden) this.setSheet('wayra', feet);
     this.inti.setRiding(null, dropX);
     this.scene.events.emit('wayra-mounted', false);
   }

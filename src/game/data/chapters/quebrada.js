@@ -602,7 +602,9 @@ const ROOMS = {
     ],
     entries: { oeste: { x: 150, y: 578 }, este: { x: 3650, y: 825 } },
     event: 'bestia',
-    wayra: true, // R: llamar a Wayra (llega corriendo desde atrás; con R junto a ella, se monta)
+    // R: llamar a Wayra. Sale de la cueva de la izquierda (la boca del túnel, sobre la repisa) y
+    // camina hacia Inti; con R junto a ella, se monta.
+    wayra: { cueva: { x: 40, y: 578 } },
     labels: [{ x: 450, y: 440, text: 'Repisa elevada: desde aquí se ve todo el recodo' }],
   },
   '15': {
@@ -615,6 +617,7 @@ const ROOMS = {
     exits: [{ side: 'left', from: 300, to: 860, room: '14', entry: 'este' }], // vuelve por el túnel
     entries: { oeste: { x: 150, y: 825 } },
     event: 'fin',
+    wayra: { cueva: { x: 40, y: 825 } }, // R: Wayra llega por el túnel de la izquierda
     labels: [{ x: 1500, y: 700, text: 'Las paredes se acercan · el rastro fresco sigue →' }],
   },
 };

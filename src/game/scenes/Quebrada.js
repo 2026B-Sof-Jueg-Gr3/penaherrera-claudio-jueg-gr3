@@ -14,6 +14,7 @@ import { preloadIntiAttacks } from '../objects/intiAttacks.js';
 import { preloadSets } from '../objects/spriteSets.js';
 import EscenaBestia, { hasBestiaArt } from '../systems/EscenaBestia.js';
 import Sonido from '../systems/Sonido.js';
+import LuzQuebrada, { preloadLuz } from '../systems/LuzQuebrada.js';
 import ROOMS, { SHORTCUTS, ROWS, START } from '../data/chapters/quebrada.js';
 import Combat from '../systems/Combat.js';
 import Enemies from '../systems/Enemies.js';
@@ -122,6 +123,7 @@ export default class Quebrada extends Phaser.Scene {
     // El arte por capas de esta sala (paso E), si ya llegó.
     preloadRoomArt(this, this.roomId);
     preloadScenery(this); // el escenario de fondo por planos y el primer plano (todas las salas)
+    preloadLuz(this); // los cielos del capítulo 0 (día, tarde, noche) para las salas de arriba
     // Salas 01–03: el kit «Quebrada alta»; 04 y 05 usan su suelo.
     if (usesAltaKit(this.roomId) || usesAltaGround(this.roomId)) preloadAltaKit(this);
     preloadRoomKit(this, this.roomId); // el kit de la sala del autor (propuesta + montaje), si tiene
@@ -133,7 +135,9 @@ export default class Quebrada extends Phaser.Scene {
     this.mapOpen = false;
     // Sonido: los eventos del juego, la música (peligro si la arena está cerrada) y el ambiente.
     Sonido.attach(this);
-    Sonido.musica('explora');
+    // La sala 14 tiene su propia música («Cambio de Sonido Sala 14»); las demás, la de ambiente.
+    this.musicaSala = this.roomId === '14' ? 'sala14' : 'explora';
+    Sonido.musica(this.musicaSala);
     Sonido.ambiente({ viento: room.map.row <= 1 ? 0.8 : 0.45, agua: room.water?.length || room.curtain ? 1 : 0 });
     this.dropTime = 0;
     this.dropUntil = 0;
@@ -142,6 +146,7 @@ export default class Quebrada extends Phaser.Scene {
     this.bestia = null;
     this.bestiaStarted = false;
     this.wayra = null; // (sala 14: llega con R)
+    this.wayraPrompt = null;
     this.warnedKnot = false;
     this.warnedWater = false;
     this.fainting = false;
@@ -182,6 +187,15 @@ export default class Quebrada extends Phaser.Scene {
     this.drawTerritories();
     this.createHud();
     this.createEvent();
+    // Luz: más oscuro cuanto más hondo; arriba pasa el día (systems/LuzQuebrada.js).
+    this.luz = new LuzQuebrada(this, room, this.state, DEPTH, { cielos: Boolean(this.alta), id: this.roomId });
+    // La Bestia roja (sala 14): un resplandor rojo intenso para que se note su color en la penumbra.
+    if (this.escena?.bestia) this.luz.addFoco(this.escena.bestia, 0xff2a12, 460);
+    else if (this.bestia) this.luz.addFoco(this.bestia, 0xff2a12, 460);
+    this.lucesDeLaSala();
+    this.bringWayra(); // 14 ↔ 15: Wayra pasa con Inti (montado o a su lado)
+    // Aviso: con R se llama a la llama (si no hay escena; si la hay, al terminarla).
+    if (!this.escena || this.state.seen.includes('bestia')) this.time.delayedCall(1200, () => this.avisoWayra());
   }
 
   // ---------------------------------------------------------------- el bolso
@@ -241,6 +255,7 @@ export default class Quebrada extends Phaser.Scene {
       .setDepth(DEPTH.LABEL)
       .setVisible(false);
     this.pickups.push({ ...it, image, glow, prompt });
+    this.luz?.seguir(image, { r: 170, a: 0.75, color: 0xffd98a, glow: 0.5, pulso: true });
   }
 
   updatePickups() {
@@ -503,7 +518,7 @@ export default class Quebrada extends Phaser.Scene {
         this.openArena();
         this.toast('La Sombra vieja huyó aullando. El camino quedó libre.', 3000);
         Sonido.efecto('victoria');
-        Sonido.musica('explora');
+        Sonido.musica(this.musicaSala);
       },
     });
 
@@ -642,21 +657,101 @@ export default class Quebrada extends Phaser.Scene {
    * montar y desmontar (objects/Wayra.js).
    */
   updateWayra() {
+    // Red de seguridad: si la llama cae fuera de la sala, vuelve al último suelo seguro de Inti.
+    const w = this.wayra;
+    if (w?.body && w.body.top > this.room.h + 100) {
+      w.body.reset(this.lastSafe.x, this.lastSafe.y - 120);
+      if (this.player.riding === w) this.player.sitOn(w);
+    }
+    // Cartel sobre la llama: subir (al lado y sin montar).
+    if (w?.body && this.wayraPrompt) {
+      const near = !this.player.riding && w.state === 'pasta' && Math.abs(w.x - this.player.x) < 170 && Math.abs(w.body.bottom - this.player.body.bottom) < 80;
+      this.wayraPrompt.setVisible(near).setPosition(w.x, w.body.top - 20);
+    }
     if (!this.room.wayra || this.wayra || this.leaving) return;
     const p = this.player;
     if (!p?.enabled || !p.controls.justPressed('wayra') || p.climbing) return; // (no durante la escena de la Bestia)
-    const side = p.flipX ? 1 : -1; // por detrás de Inti
-    const cam = this.cameras.main;
-    const x = Phaser.Math.Clamp(side < 0 ? cam.worldView.left - 160 : cam.worldView.right + 160, 80, this.room.w - 80);
-    const wayra = new Wayra(this, x, p.body.bottom - 4, p).setDepth(DEPTH.PLAYER - 0.5);
-    this.wayra = wayra;
-    this.physics.add.collider(wayra, this.solids);
-    wayra.setFlipX(x > p.x);
+    // Sale de la cueva de la izquierda (la boca del túnel): aparece desde la oscuridad del túnel
+    // y camina hacia Inti.
+    const cave = this.room.wayra.cueva ?? { x: 40, y: 578 };
+    const wayra = this.spawnWayra(cave.x, cave.y);
+    wayra.setFlipX(false).setAlpha(0);
+    this.tweens.add({ targets: wayra, alpha: 1, duration: 700 });
     wayra.onWayraButton(); // ya la llamaron: viene (a veces se hace rogar)
     Sonido.efecto('silbido');
+  }
+
+  /**
+   * Luz para que se distinga lo importante en la penumbra (como en Hollow Knight): Yana con un
+   * halo pequeño; los enemigos con un halo frío (se ven antes de que ataquen); lo que se recoge
+   * (piedras, papas, plantas) con un halo cálido que late; lo que se rompe, con uno tenue.
+   */
+  lucesDeLaSala() {
+    const luz = this.luz;
+    // Inti y Yana: un halo cálido propio (se distinguen del fondo aunque la sala esté oscura).
+    luz.seguir(this.player, { r: 200, a: 0.9, color: 0xffe2b0, glow: 0.45 });
+    if (this.yana) luz.seguir(this.yana, { r: 240, a: 0.85, color: 0xffd9a0, glow: 0.4 });
+    // Los dos caminantes de la sala 14 (los que se llevan a Killa): halo violeta.
+    for (const w of this.escena?.walkers ?? []) luz.seguir(w, { r: 300, a: 0.9, color: 0xc49cff, glow: 0.5 });
+    const enemigo = (e) => luz.seguir(e, { r: e.def?.boss ? 340 : 250, a: 0.85, color: e.def?.boss ? 0xb8a0ff : 0x9fc4ff, glow: 0.35 });
+    for (const e of this.enemies?.list ?? []) enemigo(e);
+    this.events.on('enemy-spawned', enemigo); // los refuerzos de la Sombra vieja
+    this.events.once('shutdown', () => this.events.off('enemy-spawned', enemigo));
+    for (const it of this.pickups ?? []) luz.seguir(it.image, { r: 170, a: 0.75, color: 0xffd98a, glow: 0.5, pulso: true });
+    for (const b of this.breakables ?? []) {
+      if (!b.g?.active) continue;
+      luz.seguir({ x: b.x + b.w / 2, y: b.y + b.h / 2, get active() { return b.g.active; } }, { r: 160, a: 0.55, color: 0xc9f0a0, glow: 0.3, pulso: true });
+    }
+  }
+
+  /** «Presiona R para llamar a Wayra» (en las salas donde se la puede llamar y aún no está). */
+  avisoWayra() {
+    if (!this.room.wayra || this.wayra || this.leaving) return;
+    this.toast('Presiona R para llamar a Wayra, la llama', 4000);
+  }
+
+  /** Crea a Wayra en (x, y) con su colisión y la cámara que la sigue cuando va montada. */
+  spawnWayra(x, y) {
+    const p = this.player;
+    // (Aparece un poco más arriba y cae al suelo: creada justo en el suelo, su cuerpo quedaba
+    // ~40 px dentro de la roca; si Inti la montaba entonces, atravesaba el piso y caía.)
+    const wayra = new Wayra(this, x, y - 110, p).setDepth(DEPTH.PLAYER - 0.5);
+    // (Sin el borde del mundo: montada sale por las salidas de la sala; las paredes del borde
+    // la frenan donde no hay salida.)
+    wayra.setCollideWorldBounds(false);
+    this.wayra = wayra;
+    this.physics.add.collider(wayra, this.solids);
+    this.luz?.seguir(wayra, { r: 320, a: 0.9, color: 0xffe6c0, glow: 0.4 }); // Wayra también lleva luz
+    this.wayraPrompt = this.add
+      .text(0, 0, 'R · Subir a Wayra', textStyle({ fontSize: '26px', fontStyle: 'italic', color: CSS.CREAM }))
+      .setOrigin(0.5, 1)
+      .setShadow(...TEXT_SHADOW)
+      .setDepth(DEPTH.LABEL)
+      .setVisible(false);
     const follow = (mounted) => this.cameras.main.startFollow(mounted ? wayra : p, true, 0.12, 0.12, 0, 60);
     this.events.on('wayra-mounted', follow);
     this.events.once('shutdown', () => this.events.off('wayra-mounted', follow)); // la escena se reutiliza
+    return wayra;
+  }
+
+  /**
+   * Al llegar de otra sala con Wayra (14 ↔ 15): viene con Inti; si venía montado, sigue montado.
+   */
+  bringWayra() {
+    const w = this.state.wayra;
+    this.state.wayra = null;
+    if (!w || !this.room.wayra) return;
+    const p = this.player;
+    // (A la altura de la entrada: el cuerpo de Inti aún no se asentó en este fotograma.)
+    const entry = this.room.entries[this.state.entry] ?? { x: p.x, y: p.body.bottom };
+    const wayra = this.spawnWayra(entry.x + (w.montada ? 0 : -110), entry.y - 20);
+    if (w.montada) {
+      wayra.setFlipX(p.flipX);
+      p.setVisible(false); // (ya viene montado: Inti no se ve parado ni un instante)
+      // Primero se posa en el suelo (un paso de física) y luego Inti va montado, sin la
+      // animación de subir. (Montada en el mismo instante, su cuerpo nuevo atravesaba el suelo.)
+      this.time.delayedCall(450, () => wayra.active && wayra.finishMount());
+    }
   }
 
   // ---------------------------------------------------------------- sonido
@@ -1401,22 +1496,28 @@ export default class Quebrada extends Phaser.Scene {
   /** ¿Inti salió por algún borde? Por una salida, pasa a la sala vecina. */
   updateExits() {
     const p = this.player;
-    const b = p.body;
+    // (Montado, Inti no tiene cuerpo propio: cuenta el de Wayra.)
+    const b = p.riding ? p.riding.body : p.body;
+    const x = (p.riding ?? p).x;
+    // Montado, la salida se toma un poco antes del borde: al galope, pasado el borde ya no hay
+    // suelo y la llama caería antes de cambiar de sala.
+    const m = p.riding ? -30 : 20;
+    const low = p.riding ? 400 : 40; // (y si al galope ya empezó a caer, igual cuenta)
     const { w, h } = this.room;
     // Túneles: la salida se toma al entrar a la cueva (`at`), antes de llegar a la roca del borde.
-    const cave = !p.climbing && this.room.exits.find((e) => e.at && ((e.side === 'right' && p.x > e.at) || (e.side === 'left' && p.x < e.at)) && b.bottom >= e.from - 20 && b.bottom <= e.to + 40);
+    const cave = !p.climbing && this.room.exits.find((e) => e.at && ((e.side === 'right' && x > e.at) || (e.side === 'left' && x < e.at)) && b.bottom >= e.from - 20 && b.bottom <= e.to + 40);
     if (cave && !(cave.shortcut && !this.isOpen(cave.shortcut))) {
       this.goTo(cave.room, cave.entry, false);
       return;
     }
-    const out = p.x < -20 || p.x > w + 20 || b.bottom < 0 || b.top > h;
+    const out = x < -m || x > w + m || b.bottom < 0 || b.top > h;
     if (!out) return;
     const exit = this.room.exits.find((e) => {
       if (e.shortcut && !this.isOpen(e.shortcut)) return false;
-      if (e.side === 'left') return p.x < -20 && b.bottom >= e.from - 20 && b.bottom <= e.to + 40;
-      if (e.side === 'right') return p.x > w + 20 && b.bottom >= e.from - 20 && b.bottom <= e.to + 40;
-      if (e.side === 'top') return b.bottom < 0 && p.x >= e.from - 40 && p.x <= e.to + 40;
-      return b.top > h && p.x >= e.from - 40 && p.x <= e.to + 40;
+      if (e.side === 'left') return x < -m && b.bottom >= e.from - 20 && b.bottom <= e.to + low;
+      if (e.side === 'right') return x > w + m && b.bottom >= e.from - 20 && b.bottom <= e.to + low;
+      if (e.side === 'top') return b.bottom < 0 && x >= e.from - 40 && x <= e.to + 40;
+      return b.top > h && x >= e.from - 40 && x <= e.to + 40;
     });
     if (exit) this.goTo(exit.room, exit.entry, exit.side === 'top');
     else b.reset(this.lastSafe.x, this.lastSafe.y - 1); // se salió por donde no hay salida
@@ -1427,6 +1528,8 @@ export default class Quebrada extends Phaser.Scene {
     this.leaving = true;
     this.player.setEnabled(false);
     this.player.body.setVelocity(0, 0);
+    const conWayra = this.wayra && ROOMS[roomId]?.wayra && (this.player.riding || Math.abs(this.wayra.x - this.player.x) < 600);
+    this.state.wayra = conWayra ? { montada: Boolean(this.player.riding) } : null;
     this.state.room = roomId;
     this.state.entry = entry;
     this.state.life = this.health.life;
@@ -1499,6 +1602,7 @@ export default class Quebrada extends Phaser.Scene {
   createEvent() {
     const event = this.room.event;
     this.escena = null;
+    this.bestiaAt = this.time.now + 600; // (la escena de la sala 14 empieza al entrar)
     if (event === 'bestia' && !this.state.seen.includes('bestia') && hasBestiaArt()) {
       // Con los cuadros del autor: los dos caminantes, Killa y la Bestia roja (systems/EscenaBestia.js).
       this.escena = new EscenaBestia(this, { x: 3000, groundY: 825, exitX: this.room.w + 700, depth: DEPTH.PLAYER - 2 });
@@ -1516,7 +1620,9 @@ export default class Quebrada extends Phaser.Scene {
 
   updateEvent() {
     const p = this.player;
-    if (this.escena && !this.bestiaStarted && p.x > 1300) {
+    // Apenas se entra a la sala (medio segundo, con Inti ya en el suelo): la escena de la Bestia.
+    const ready = this.time.now > (this.bestiaAt ?? Infinity) && (p.body.blocked.down || p.body.touching.down);
+    if (this.escena && !this.bestiaStarted && ready) {
       this.bestiaStarted = true;
       this.state.seen.push('bestia');
       saveState(this.state);
@@ -1529,8 +1635,9 @@ export default class Quebrada extends Phaser.Scene {
       Sonido.musica('escena');
       this.time.delayedCall(2600, () => Sonido.efecto('rugido'));
       this.escena.play(() => {
-        Sonido.musica('explora');
+        Sonido.musica(this.musicaSala);
         this.toast('Se tragó a mi ñaña… Yana, vamos a buscar a la Bestia.', 3500);
+        this.time.delayedCall(3800, () => this.avisoWayra());
         camera.pan(p.x, camera.midPoint.y, 900, 'Sine.easeInOut', false, (_c, progress) => {
           if (progress < 1) return;
           camera.startFollow(p, true, 0.12, 0.12, 0, 60);
@@ -1538,7 +1645,7 @@ export default class Quebrada extends Phaser.Scene {
         });
       });
     }
-    if (this.bestia && !this.bestiaStarted && p.x > 1300) {
+    if (this.bestia && !this.bestiaStarted && ready) {
       this.bestiaStarted = true;
       this.state.seen.push('bestia');
       saveState(this.state);
@@ -1664,6 +1771,7 @@ export default class Quebrada extends Phaser.Scene {
     const dt = deltaMs / 1000;
     this.updateSound();
     this.updateWayra();
+    this.luz?.update(dt, { inti: this.player.riding ?? this.player, fogata: this.room.fogata });
     this.updateRefuerzos();
     const c = this.player.controls;
     if (c.justPressed('book')) this.toggleMap();

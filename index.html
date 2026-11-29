@@ -15,8 +15,14 @@
         overflow: hidden;
       }
       #game {
+        position: relative; /* el panel de sonido del kit se ubica sobre el juego */
         width: 100%;
         height: 100%;
+      }
+      /* El panel del kit de audio, debajo del botón ♪ del juego (arriba a la derecha). */
+      #game .audio-menu {
+        top: 14%;
+        right: 2%;
       }
     </style>
   </head>

@@ -11,6 +11,7 @@ import { createDialogBox, DIALOG, lineStyle } from '../ui/dialogBox.js';
 import { padButton } from '../ui/inputIcons.js';
 import { radialTexture } from '../ui/textures.js';
 import introStory from '../data/stories/intro.js';
+import Sonido from '../systems/Sonido.js';
 import malasLunasStory from '../data/stories/malasLunas.js';
 
 // Escena de narrativa (flujo.md F-5, intro.md). Cuenta una historia escena por escena:
@@ -37,7 +38,8 @@ export default class Intro extends Phaser.Scene {
   }
 
   init(data) {
-    this.story = STORIES[data?.story ?? 'intro'];
+    this.storyId = data?.story ?? 'intro';
+    this.story = STORIES[this.storyId];
     this.missingImages = new Set();
     // Lista plana de pasos: cada línea de cada escena, y las páginas de título.
     this.steps = this.story.scenes.flatMap((scene, sceneIndex) =>
@@ -54,6 +56,9 @@ export default class Intro extends Phaser.Scene {
   }
 
   create() {
+    // La música de la narrativa: «Narrativa 01» la apertura (capítulo 0), «Narrativa 02» las
+    // malas lunas (capítulo 1).
+    Sonido.musica(this.storyId === 'malasLunas' ? 'narrativa2' : 'narrativa1');
     this.busy = true;
     this.step = 0;
     this.sceneIndex = -1;
@@ -146,6 +151,9 @@ export default class Intro extends Phaser.Scene {
     this.time.removeAllEvents();
 
     if (scene.type === 'title') {
+      // Tarjeta de título de un capítulo: su sonido («capitulo 00» o «capitulo 01», del autor).
+      const cap = /Capítulo ([01])/.exec(scene.text ?? '');
+      if (cap) Sonido.efecto(cap[1] === '0' ? 'capitulo_00' : 'capitulo_01');
       this.dialog.setVisible(false);
       this.typing = false;
       this.renderTitle(scene);
