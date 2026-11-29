@@ -1,0 +1,232 @@
+{
+  "sala": "13 · Lecho de las garras",
+  "lienzo_arte": {
+    "ancho": 2148,
+    "alto": 732
+  },
+  "lienzo_juego": {
+    "ancho": 3840,
+    "alto": 1080
+  },
+  "origen": "arriba a la izquierda",
+  "capas": [
+    {
+      "id": "escenario",
+      "archivo": "02_montaje_fiel/escenario.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2148,
+      "alto": 732,
+      "z": 0,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080
+    },
+    {
+      "id": "tres_escalones",
+      "archivo": "02_montaje_fiel/tres_escalones.png",
+      "x": 405,
+      "y": 349,
+      "ancho": 569,
+      "alto": 197,
+      "z": 12,
+      "x_juego": 724,
+      "y_juego": 515,
+      "ancho_juego": 1017,
+      "alto_juego": 291
+    },
+    {
+      "id": "interior_tunel",
+      "archivo": "02_montaje_fiel/interior_tunel.png",
+      "x": 1875,
+      "y": 306,
+      "ancho": 273,
+      "alto": 272,
+      "z": 20,
+      "x_juego": 3352,
+      "y_juego": 451,
+      "ancho_juego": 488,
+      "alto_juego": 402
+    },
+    {
+      "id": "huellas_en_barro",
+      "archivo": "02_montaje_fiel/huellas_en_barro.png",
+      "x": 1178,
+      "y": 508,
+      "ancho": 711,
+      "alto": 67,
+      "z": 21,
+      "x_juego": 2106,
+      "y_juego": 750,
+      "ancho_juego": 1271,
+      "alto_juego": 98
+    },
+    {
+      "id": "mechon_de_killa",
+      "archivo": "02_montaje_fiel/mechon_de_killa.png",
+      "x": 1662,
+      "y": 519,
+      "ancho": 123,
+      "alto": 49,
+      "z": 22,
+      "x_juego": 2971,
+      "y_juego": 766,
+      "ancho_juego": 220,
+      "alto_juego": 72
+    },
+    {
+      "id": "cuerpo_poza",
+      "archivo": "02_montaje_fiel/cuerpo_poza.png",
+      "x": 1023,
+      "y": 583,
+      "ancho": 85,
+      "alto": 55,
+      "z": 30,
+      "x_juego": 1829,
+      "y_juego": 860,
+      "ancho_juego": 152,
+      "alto_juego": 81
+    },
+    {
+      "id": "superficie_poza",
+      "archivo": "02_montaje_fiel/superficie_poza.png",
+      "x": 1022,
+      "y": 553,
+      "ancho": 88,
+      "alto": 30,
+      "z": 35,
+      "x_juego": 1827,
+      "y_juego": 816,
+      "ancho_juego": 157,
+      "alto_juego": 44
+    },
+    {
+      "id": "siluetas_cercanas",
+      "archivo": "02_montaje_fiel/siluetas_cercanas.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2148,
+      "alto": 732,
+      "z": 55,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080
+    },
+    {
+      "id": "borde_del_tunel",
+      "archivo": "02_montaje_fiel/borde_del_tunel.png",
+      "x": 2080,
+      "y": 307,
+      "ancho": 68,
+      "alto": 377,
+      "z": 60,
+      "x_juego": 3718,
+      "y_juego": 453,
+      "ancho_juego": 122,
+      "alto_juego": 556
+    }
+  ],
+  "recursos_independientes": {
+    "bosque": {
+      "archivo": "03_piezas_independientes/bosque.png",
+      "ancho": 2148,
+      "alto": 732
+    },
+    "escalones": {
+      "archivo": "03_piezas_independientes/escalones.png",
+      "ancho": 2132,
+      "alto": 639
+    },
+    "huellas": {
+      "archivo": "03_piezas_independientes/huellas.png",
+      "ancho": 2083,
+      "alto": 276
+    },
+    "chullo": {
+      "archivo": "03_piezas_independientes/chullo.png",
+      "ancho": 1384,
+      "alto": 572
+    },
+    "agua": {
+      "archivo": "03_piezas_independientes/agua.png",
+      "ancho": 2003,
+      "alto": 184
+    },
+    "lecho": {
+      "archivo": "03_piezas_independientes/lecho.png",
+      "ancho": 2148,
+      "alto": 732
+    },
+    "cueva": {
+      "archivo": "03_piezas_independientes/cueva.png",
+      "ancho": 2165,
+      "alto": 706
+    },
+    "ocultador": {
+      "archivo": "03_piezas_independientes/ocultador.png",
+      "ancho": 421,
+      "alto": 2140
+    },
+    "polylepis": {
+      "archivo": "03_piezas_independientes/polylepis.png",
+      "ancho": 1484,
+      "alto": 998
+    },
+    "marco": {
+      "archivo": "03_piezas_independientes/marco.png",
+      "ancho": 2134,
+      "alto": 488
+    },
+    "barro": {
+      "archivo": "03_piezas_independientes/barro.png",
+      "ancho": 2108,
+      "alto": 301
+    }
+  },
+  "juego": {
+    "orden_inti": 45,
+    "orden_roca_frontal": 60,
+    "roca_frontal_colision": false,
+    "interior_tunel_colision": false,
+    "piso_visual_juego_y_aprox": 820,
+    "parallax_montaje_fiel": 1
+  },
+  "conexiones_plano": {
+    "sala11": {
+      "x": 0,
+      "y": 0,
+      "ancho": 260,
+      "alto": 24
+    },
+    "salida_este_sala14": {
+      "x": 3816,
+      "y": 300,
+      "ancho": 24,
+      "alto": 560
+    }
+  },
+  "agua": {
+    "zona_plano": {
+      "x": 1920,
+      "y": 900,
+      "ancho": 160,
+      "alto": 140
+    },
+    "recorte_visual_arte": {
+      "x": 1024,
+      "y": 553,
+      "ancho": 83,
+      "alto": 83
+    },
+    "capa_lecho": {
+      "archivo": "04_montaje_animable/lecho_en_posicion.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2148,
+      "alto": 732,
+      "z": 25
+    }
+  }
+}

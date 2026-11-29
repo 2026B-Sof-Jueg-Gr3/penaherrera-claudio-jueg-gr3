@@ -1,0 +1,539 @@
+{
+  "lienzo": [
+    1920,
+    3240
+  ],
+  "origen": "superior izquierdo; rectángulos [x,y,ancho,alto]",
+  "superficies_ajustadas_a_la_pintura": [
+    [
+      43,
+      352,
+      677,
+      11
+    ],
+    [
+      843,
+      464,
+      213,
+      11
+    ],
+    [
+      1195,
+      341,
+      677,
+      11
+    ],
+    [
+      1125,
+      565,
+      688,
+      11
+    ],
+    [
+      800,
+      682,
+      267,
+      11
+    ],
+    [
+      53,
+      767,
+      656,
+      11
+    ],
+    [
+      837,
+      874,
+      224,
+      11
+    ],
+    [
+      1136,
+      1012,
+      752,
+      11
+    ],
+    [
+      795,
+      1098,
+      283,
+      11
+    ],
+    [
+      43,
+      1354,
+      704,
+      11
+    ],
+    [
+      837,
+      1322,
+      224,
+      11
+    ],
+    [
+      96,
+      1561,
+      624,
+      11
+    ],
+    [
+      805,
+      1609,
+      272,
+      11
+    ],
+    [
+      1136,
+      1700,
+      747,
+      11
+    ],
+    [
+      837,
+      1812,
+      219,
+      11
+    ],
+    [
+      37,
+      1993,
+      683,
+      11
+    ],
+    [
+      795,
+      2041,
+      283,
+      11
+    ],
+    [
+      1147,
+      2142,
+      709,
+      11
+    ],
+    [
+      821,
+      2249,
+      235,
+      11
+    ],
+    [
+      43,
+      2409,
+      709,
+      11
+    ],
+    [
+      805,
+      2483,
+      272,
+      11
+    ],
+    [
+      1120,
+      2595,
+      704,
+      11
+    ],
+    [
+      800,
+      2702,
+      235,
+      11
+    ],
+    [
+      0,
+      2862,
+      309,
+      11
+    ],
+    [
+      576,
+      2862,
+      949,
+      11
+    ],
+    [
+      1717,
+      2862,
+      203,
+      11
+    ]
+  ],
+  "espinas": [
+    923,
+    2798,
+    299,
+    64
+  ],
+  "salida_02": [
+    0,
+    0,
+    133,
+    32
+  ],
+  "salida_08": [
+    0,
+    1183,
+    21,
+    171
+  ],
+  "salida_09": [
+    341,
+    3203,
+    197,
+    37
+  ],
+  "llegada_12": [
+    1531,
+    3112,
+    181,
+    128
+  ],
+  "tapa_12": [
+    1520,
+    2851,
+    203,
+    21
+  ],
+  "raiz_sprite_rect": [
+    1440,
+    2867,
+    363,
+    373
+  ],
+  "piezas": [
+    {
+      "archivo": "piezas/fondo.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 1920,
+      "alto": 3240,
+      "z": -5
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 43,
+      "y": 297,
+      "ancho": 677,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 483,
+      "y": 207,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 843,
+      "y": 425,
+      "ancho": 213,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1195,
+      "y": 286,
+      "ancho": 677,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/frailejon.png",
+      "x": 1635,
+      "y": 196,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1125,
+      "y": 510,
+      "ancho": 688,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 1263,
+      "y": 420,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/plataforma_raiz.png",
+      "x": 800,
+      "y": 655,
+      "ancho": 267,
+      "alto": 95,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 53,
+      "y": 712,
+      "ancho": 656,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/frailejon.png",
+      "x": 184,
+      "y": 622,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 837,
+      "y": 835,
+      "ancho": 224,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1136,
+      "y": 957,
+      "ancho": 752,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 1286,
+      "y": 867,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/plataforma_raiz.png",
+      "x": 795,
+      "y": 1071,
+      "ancho": 283,
+      "alto": 95,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 43,
+      "y": 1299,
+      "ancho": 704,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 837,
+      "y": 1283,
+      "ancho": 224,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 96,
+      "y": 1506,
+      "ancho": 624,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/frailejon.png",
+      "x": 221,
+      "y": 1416,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/plataforma_raiz.png",
+      "x": 805,
+      "y": 1582,
+      "ancho": 272,
+      "alto": 95,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1136,
+      "y": 1645,
+      "ancho": 747,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 1285,
+      "y": 1555,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 837,
+      "y": 1773,
+      "ancho": 219,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 37,
+      "y": 1938,
+      "ancho": 683,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 174,
+      "y": 1848,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/plataforma_raiz.png",
+      "x": 795,
+      "y": 2014,
+      "ancho": 283,
+      "alto": 95,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1147,
+      "y": 2087,
+      "ancho": 709,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/frailejon.png",
+      "x": 1289,
+      "y": 1997,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 821,
+      "y": 2210,
+      "ancho": 235,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 43,
+      "y": 2354,
+      "ancho": 709,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 185,
+      "y": 2264,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 805,
+      "y": 2444,
+      "ancho": 272,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cornisa.png",
+      "x": 1120,
+      "y": 2540,
+      "ancho": 704,
+      "alto": 134,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/pajonal.png",
+      "x": 1261,
+      "y": 2450,
+      "ancho": 130,
+      "alto": 145,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/roca.png",
+      "x": 800,
+      "y": 2663,
+      "ancho": 235,
+      "alto": 90,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/cueva.png",
+      "x": -16,
+      "y": 986,
+      "ancho": 555,
+      "alto": 400,
+      "z": -1
+    },
+    {
+      "archivo": "piezas/labio_cueva.png",
+      "x": -16,
+      "y": 986,
+      "ancho": 39,
+      "alto": 400,
+      "z": 5
+    },
+    {
+      "archivo": "piezas/suelo.png",
+      "x": 0,
+      "y": 2734,
+      "ancho": 1920,
+      "alto": 506,
+      "z": 0
+    },
+    {
+      "archivo": "piezas/plataforma_raiz.png",
+      "x": 1527,
+      "y": 2825,
+      "ancho": 173,
+      "alto": 95,
+      "z": 1,
+      "estado": "cerrado"
+    },
+    {
+      "archivo": "piezas/raiz_trepable.png",
+      "x": 1567,
+      "y": 2845,
+      "ancho": 90,
+      "alto": 395,
+      "z": 1,
+      "estado": "abierto"
+    },
+    {
+      "archivo": "piezas/frente.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 1920,
+      "alto": 3240,
+      "z": 7
+    }
+  ]
+}

@@ -301,6 +301,7 @@ export default class Combat {
     p.squash(1.08, 0.94);
     const stone = this.scene.add.circle(p.x, p.y - 80, 9, 0x5a5368).setStrokeStyle(3, COLOR.INK);
     stone.setDepth(p.depth + 1);
+    this.scene.events.emit('sfx', 'piedra'); // el silbido de la piedra al lanzarla
     this.scene.physics.add.existing(stone);
     stone.body.setCircle(9).setVelocity(vx, vy).setGravityY(THROW.gravity);
     const land = () => {

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import Sonido from '../systems/Sonido.js';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, TEXT_SIZE } from '../config/scale.js';
 import { MENU_BINDINGS } from '../config/controls.js';
@@ -79,6 +80,8 @@ export default class Menu extends Phaser.Scene {
       this.scene.start('Quebrada', sala === 'nueva' ? { fresh: true } : { room: sala.padStart(2, '0') });
       return;
     }
+    Sonido.musica('menu');
+    Sonido.ambiente({ viento: 0.4 });
     this.options = ALL_OPTIONS.filter((option) => !option.visible || option.visible());
     this.view = VIEW.MENU;
     this.busy = true; // hasta que termine la entrada de tinta
@@ -294,6 +297,7 @@ export default class Menu extends Phaser.Scene {
   }
 
   select(index) {
+    if (this.selected !== index) Sonido.efecto('menu_mover');
     this.selected = index;
     this.optionTexts.forEach((text, i) => text.setColor(i === index ? '#FFF4E0' : CSS.CREAM).setAlpha(i === index ? 1 : 0.85));
     this.frame.clear();
@@ -302,6 +306,8 @@ export default class Menu extends Phaser.Scene {
 
   confirm() {
     const option = this.options[this.selected];
+    // Continuar y Nueva partida: la campana de piedra; lo demás, el toque corto.
+    Sonido.efecto(option.id === 'continue' || option.id === 'newGame' ? 'menu_comenzar' : 'ui_ok');
     if (option.id === 'continue') {
       const save = loadSave();
       this.busy = true;

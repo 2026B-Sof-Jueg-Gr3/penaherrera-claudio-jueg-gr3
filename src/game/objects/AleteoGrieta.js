@@ -109,6 +109,7 @@ export default class AleteoGrieta extends Phaser.Physics.Arcade.Sprite {
 
   hit(fromX, amount = 1) {
     if (!this.awake || this.fled) return;
+    this.scene.events.emit('sfx', 'aleteo_herido');
     this.open(true);
     this.valor -= amount;
     this.body.setVelocity((Math.sign(this.x - fromX) || 1) * 360, -160);

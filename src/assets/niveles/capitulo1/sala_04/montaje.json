@@ -1,0 +1,724 @@
+{
+  "sala": "04 · Cornisa de las huellas",
+  "ancho": 3840,
+  "alto": 1080,
+  "origen": "arriba izquierda, Y hacia abajo",
+  "recursos": {
+    "fondo": {
+      "archivo": "01_fondo/fondo.png",
+      "ancho": 3840,
+      "alto": 1080
+    },
+    "pozo": {
+      "archivo": "02_terreno/pozo.png",
+      "ancho": 724,
+      "alto": 2172
+    },
+    "pared": {
+      "archivo": "02_terreno/pared.png",
+      "ancho": 397,
+      "alto": 2154
+    },
+    "cornisa": {
+      "archivo": "02_terreno/cornisa.png",
+      "ancho": 2123,
+      "alto": 373
+    },
+    "escalon": {
+      "archivo": "02_terreno/escalon.png",
+      "ancho": 1408,
+      "alto": 580
+    },
+    "ramas": {
+      "archivo": "03_interactivos/ramas.png",
+      "ancho": 1926,
+      "alto": 461
+    },
+    "raiz_alta": {
+      "archivo": "03_interactivos/raiz_alta.png",
+      "ancho": 2144,
+      "alto": 543
+    },
+    "raiz_baja": {
+      "archivo": "03_interactivos/raiz_baja.png",
+      "ancho": 2059,
+      "alto": 490
+    },
+    "piedras": {
+      "archivo": "03_interactivos/piedras.png",
+      "ancho": 1052,
+      "alto": 808
+    },
+    "huellas": {
+      "archivo": "04_rastro/huellas.png",
+      "ancho": 2051,
+      "alto": 85
+    },
+    "baston": {
+      "archivo": "04_rastro/baston.png",
+      "ancho": 1971,
+      "alto": 135
+    },
+    "polylepis": {
+      "archivo": "05_vegetacion/polylepis.png",
+      "ancho": 1453,
+      "alto": 1026
+    },
+    "ichu": {
+      "archivo": "05_vegetacion/ichu.png",
+      "ancho": 1655,
+      "alto": 756
+    },
+    "chuquiragua": {
+      "archivo": "05_vegetacion/chuquiragua.png",
+      "ancho": 1026,
+      "alto": 960
+    },
+    "frailejon": {
+      "archivo": "05_vegetacion/frailejon.png",
+      "ancho": 885,
+      "alto": 1157
+    },
+    "musgo": {
+      "archivo": "05_vegetacion/musgo.png",
+      "ancho": 2115,
+      "alto": 276
+    },
+    "sombra_izquierda": {
+      "archivo": "06_primer_plano/sombra_izquierda.png",
+      "ancho": 1547,
+      "alto": 814
+    },
+    "sombra_derecha": {
+      "archivo": "06_primer_plano/sombra_derecha.png",
+      "ancho": 1440,
+      "alto": 673
+    }
+  },
+  "capas": [
+    {
+      "elemento": "fondo",
+      "archivo": "01_fondo/fondo.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 3840,
+      "alto": 1080,
+      "espejo_horizontal": false,
+      "parallax_x": 0.2,
+      "parallax_y": 0.2,
+      "orden_z": 0,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "interior_pozo_Sala07",
+      "archivo": "02_terreno/pozo.png",
+      "x": 1484,
+      "y": 627,
+      "ancho": 192,
+      "alto": 453,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 5,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "pared_trepable",
+      "archivo": "02_terreno/pared.png",
+      "x": -4,
+      "y": -10,
+      "ancho": 93,
+      "alto": 650,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 14,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "superficie_0_640",
+      "archivo": "02_terreno/cornisa.png",
+      "x": 0,
+      "y": 632,
+      "ancho": 1500,
+      "alto": 456,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 15,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "superficie_1660_640",
+      "archivo": "02_terreno/cornisa.png",
+      "x": 1660,
+      "y": 632,
+      "ancho": 440,
+      "alto": 456,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 15,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "superficie_2100_740",
+      "archivo": "02_terreno/escalon.png",
+      "x": 2100,
+      "y": 732,
+      "ancho": 120,
+      "alto": 356,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 15,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "superficie_2220_820",
+      "archivo": "02_terreno/escalon.png",
+      "x": 2220,
+      "y": 812,
+      "ancho": 480,
+      "alto": 276,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 15,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "superficie_2700_700",
+      "archivo": "02_terreno/cornisa.png",
+      "x": 2700,
+      "y": 692,
+      "ancho": 1140,
+      "alto": 396,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 15,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "huellas",
+      "archivo": "04_rastro/huellas.png",
+      "x": 278,
+      "y": 619,
+      "ancho": 380,
+      "alto": 24,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "huellas",
+      "archivo": "04_rastro/huellas.png",
+      "x": 656,
+      "y": 622,
+      "ancho": 370,
+      "alto": 24,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "huellas",
+      "archivo": "04_rastro/huellas.png",
+      "x": 1017,
+      "y": 620,
+      "ancho": 422,
+      "alto": 24,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "baston",
+      "archivo": "04_rastro/baston.png",
+      "x": 336,
+      "y": 627,
+      "ancho": 349,
+      "alto": 14,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 21,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "baston",
+      "archivo": "04_rastro/baston.png",
+      "x": 705,
+      "y": 629,
+      "ancho": 370,
+      "alto": 14,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 21,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "baston",
+      "archivo": "04_rastro/baston.png",
+      "x": 1092,
+      "y": 628,
+      "ancho": 375,
+      "alto": 14,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 21,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 1,
+      "y": 662,
+      "ancho": 740,
+      "alto": 74,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 850,
+      "y": 659,
+      "ancho": 525,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 1660,
+      "y": 663,
+      "ancho": 416,
+      "alto": 76,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 2130,
+      "y": 768,
+      "ancho": 75,
+      "alto": 45,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 2240,
+      "y": 840,
+      "ancho": 450,
+      "alto": 60,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 2707,
+      "y": 734,
+      "ancho": 425,
+      "alto": 68,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "05_vegetacion/musgo.png",
+      "x": 3320,
+      "y": 725,
+      "ancho": 395,
+      "alto": 60,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 23,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "05_vegetacion/chuquiragua.png",
+      "x": 138,
+      "y": 547,
+      "ancho": 109,
+      "alto": 96,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 260,
+      "y": 576,
+      "ancho": 105,
+      "alto": 67,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "polylepis",
+      "archivo": "05_vegetacion/polylepis.png",
+      "x": 425,
+      "y": 293,
+      "ancho": 525,
+      "alto": 350,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 858,
+      "y": 529,
+      "ancho": 178,
+      "alto": 114,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 1145,
+      "y": 604,
+      "ancho": 56,
+      "alto": 39,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "05_vegetacion/chuquiragua.png",
+      "x": 1795,
+      "y": 547,
+      "ancho": 125,
+      "alto": 96,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 1960,
+      "y": 582,
+      "ancho": 76,
+      "alto": 61,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 2126,
+      "y": 690,
+      "ancho": 74,
+      "alto": 53,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 2240,
+      "y": 760,
+      "ancho": 85,
+      "alto": 63,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 2550,
+      "y": 756,
+      "ancho": 91,
+      "alto": 67,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "05_vegetacion/chuquiragua.png",
+      "x": 2865,
+      "y": 612,
+      "ancho": 118,
+      "alto": 91,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 3090,
+      "y": 620,
+      "ancho": 111,
+      "alto": 83,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "frailejon",
+      "archivo": "05_vegetacion/frailejon.png",
+      "x": 3285,
+      "y": 560,
+      "ancho": 85,
+      "alto": 143,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "05_vegetacion/ichu.png",
+      "x": 3460,
+      "y": 600,
+      "ancho": 144,
+      "alto": 103,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "05_vegetacion/chuquiragua.png",
+      "x": 3715,
+      "y": 618,
+      "ancho": 105,
+      "alto": 85,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "raiz_alta",
+      "archivo": "03_interactivos/raiz_alta.png",
+      "x": 2250,
+      "y": 489,
+      "ancho": 240,
+      "alto": 89,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 26,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "raiz_baja",
+      "archivo": "03_interactivos/raiz_baja.png",
+      "x": 2620,
+      "y": 549,
+      "ancho": 220,
+      "alto": 80,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 26,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "tapa_quebradiza_Sala07",
+      "archivo": "03_interactivos/ramas.png",
+      "x": 1492,
+      "y": 624,
+      "ancho": 176,
+      "alto": 63,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 27,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "piedras",
+      "archivo": "03_interactivos/piedras.png",
+      "x": 2397,
+      "y": 756,
+      "ancho": 106,
+      "alto": 64,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 28,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "sombra_izquierda",
+      "archivo": "06_primer_plano/sombra_izquierda.png",
+      "x": -58,
+      "y": 873,
+      "ancho": 470,
+      "alto": 222,
+      "espejo_horizontal": false,
+      "parallax_x": 1.15,
+      "parallax_y": 1.15,
+      "orden_z": 50,
+      "tiene_colision": false
+    },
+    {
+      "elemento": "sombra_derecha",
+      "archivo": "06_primer_plano/sombra_derecha.png",
+      "x": 3440,
+      "y": 856,
+      "ancho": 445,
+      "alto": 252,
+      "espejo_horizontal": false,
+      "parallax_x": 1.15,
+      "parallax_y": 1.15,
+      "orden_z": 50,
+      "tiene_colision": false
+    }
+  ],
+  "colisiones": {
+    "terreno": [
+      {
+        "x": 0,
+        "y": 640,
+        "ancho": 1500,
+        "alto": 440
+      },
+      {
+        "x": 1660,
+        "y": 640,
+        "ancho": 440,
+        "alto": 440
+      },
+      {
+        "x": 2100,
+        "y": 740,
+        "ancho": 120,
+        "alto": 340
+      },
+      {
+        "x": 2220,
+        "y": 820,
+        "ancho": 480,
+        "alto": 260
+      },
+      {
+        "x": 2700,
+        "y": 700,
+        "ancho": 1140,
+        "alto": 380
+      }
+    ],
+    "pared_trepable": {
+      "x": 0,
+      "y": 0,
+      "ancho": 80,
+      "alto": 640
+    },
+    "tapa": {
+      "x": 1500,
+      "y": 640,
+      "ancho": 160,
+      "alto": 40
+    },
+    "raiz_alta": {
+      "x": 2250,
+      "y": 500,
+      "ancho": 240,
+      "alto": 22
+    },
+    "raiz_baja": {
+      "x": 2620,
+      "y": 560,
+      "ancho": 220,
+      "alto": 22
+    }
+  },
+  "conexiones": {
+    "sala01": {
+      "x": 0,
+      "y": 0,
+      "ancho": 260,
+      "alto": 24
+    },
+    "sala07": {
+      "x": 1500,
+      "y": 1056,
+      "ancho": 160,
+      "alto": 24
+    },
+    "sala05": {
+      "x": 3816,
+      "y": 0,
+      "ancho": 24,
+      "alto": 700
+    }
+  }
+}

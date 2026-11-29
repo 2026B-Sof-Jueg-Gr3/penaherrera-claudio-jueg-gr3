@@ -1,0 +1,218 @@
+{
+  "sala": "07 · Bajo la cornisa",
+  "ancho": 1920,
+  "alto": 2160,
+  "origen": "esquina superior izquierda, Y hacia abajo",
+  "capas": [
+    {
+      "archivo": "01_fondo/fondo.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 1920,
+      "alto": 2160,
+      "parallax_x": 0.2,
+      "parallax_y": 0.2,
+      "orden": 1
+    },
+    {
+      "archivo": "02_escenario/fondo_tunel.png",
+      "x": 510,
+      "y": 648,
+      "ancho": 980,
+      "alto": 139,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 2
+    },
+    {
+      "archivo": "02_escenario/macizo.png",
+      "x": 0,
+      "y": 650,
+      "ancho": 1500,
+      "alto": 1510,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 3
+    },
+    {
+      "archivo": "02_escenario/techo.png",
+      "x": 500,
+      "y": 0,
+      "ancho": 1000,
+      "alto": 724,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 4
+    },
+    {
+      "archivo": "02_escenario/repisa.png",
+      "x": 1464,
+      "y": 1580,
+      "ancho": 256,
+      "alto": 78,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 5
+    },
+    {
+      "archivo": "02_escenario/salida.png",
+      "x": 1455,
+      "y": 1967,
+      "ancho": 245,
+      "alto": 193,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 6
+    },
+    {
+      "archivo": "03_elementos/raiz_01.png",
+      "x": 1465,
+      "y": 868,
+      "ancho": 235,
+      "alto": 70,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 7
+    },
+    {
+      "archivo": "03_elementos/raiz_02.png",
+      "x": 1680,
+      "y": 938,
+      "ancho": 240,
+      "alto": 78,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 8
+    },
+    {
+      "archivo": "03_elementos/raiz_03.png",
+      "x": 1465,
+      "y": 1058,
+      "ancho": 275,
+      "alto": 80,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 9
+    },
+    {
+      "archivo": "03_elementos/raiz_04.png",
+      "x": 1660,
+      "y": 1188,
+      "ancho": 260,
+      "alto": 82,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 10
+    },
+    {
+      "archivo": "03_elementos/raiz_05.png",
+      "x": 1465,
+      "y": 1318,
+      "ancho": 295,
+      "alto": 82,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 11
+    },
+    {
+      "archivo": "03_elementos/raiz_06.png",
+      "x": 1700,
+      "y": 1448,
+      "ancho": 220,
+      "alto": 78,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 12
+    },
+    {
+      "archivo": "03_elementos/raiz_07.png",
+      "x": 1660,
+      "y": 1708,
+      "ancho": 260,
+      "alto": 82,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 13
+    },
+    {
+      "archivo": "03_elementos/raiz_08.png",
+      "x": 1465,
+      "y": 1838,
+      "ancho": 295,
+      "alto": 88,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 14
+    },
+    {
+      "archivo": "02_escenario/pared_izquierda.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 100,
+      "alto": 770,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 15
+    },
+    {
+      "archivo": "02_escenario/pared_derecha.png",
+      "x": 1840,
+      "y": 0,
+      "ancho": 80,
+      "alto": 2160,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 16
+    },
+    {
+      "archivo": "03_elementos/ramas_entrada.png",
+      "x": 1,
+      "y": 0,
+      "ancho": 305,
+      "alto": 116,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 17
+    },
+    {
+      "archivo": "03_elementos/barrera.png",
+      "x": 426,
+      "y": 600,
+      "ancho": 68,
+      "alto": 160,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 18
+    },
+    {
+      "archivo": "03_elementos/valeriana.png",
+      "x": 1166,
+      "y": 696,
+      "ancho": 68,
+      "alto": 64,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 19
+    },
+    {
+      "archivo": "03_elementos/espinas.png",
+      "x": 1500,
+      "y": 1938,
+      "ancho": 100,
+      "alto": 42,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden": 20
+    },
+    {
+      "archivo": "04_primer_plano/primer_plano.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 240,
+      "alto": 58,
+      "parallax_x": 1.15,
+      "parallax_y": 1.15,
+      "orden": 21
+    }
+  ]
+}

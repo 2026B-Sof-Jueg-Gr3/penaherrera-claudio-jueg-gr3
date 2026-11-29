@@ -1,0 +1,1192 @@
+{
+  "sala": "05 · Escalones de roca",
+  "ancho": 3840,
+  "alto": 2160,
+  "origen": "esquina superior izquierda; Y hacia abajo",
+  "recursos": {
+    "fondo": {
+      "archivo": "01_fondo/fondo.png",
+      "ancho": 3840,
+      "alto": 2160
+    },
+    "roca_a": {
+      "archivo": "02_terreno/roca_a.png",
+      "ancho": 1672,
+      "alto": 941
+    },
+    "roca_b": {
+      "archivo": "02_terreno/roca_b.png",
+      "ancho": 1672,
+      "alto": 941
+    },
+    "borde_a": {
+      "archivo": "02_terreno/borde_a.png",
+      "ancho": 2096,
+      "alto": 154
+    },
+    "borde_b": {
+      "archivo": "02_terreno/borde_b.png",
+      "ancho": 2166,
+      "alto": 71
+    },
+    "risco": {
+      "archivo": "02_terreno/risco.png",
+      "ancho": 453,
+      "alto": 2093
+    },
+    "losa_papa": {
+      "archivo": "03_plataformas/losa_papa.png",
+      "ancho": 1375,
+      "alto": 494
+    },
+    "losa_piedras": {
+      "archivo": "03_plataformas/losa_piedras.png",
+      "ancho": 734,
+      "alto": 475
+    },
+    "pozo": {
+      "archivo": "04_pozo_y_espinas/pozo.png",
+      "ancho": 941,
+      "alto": 1672
+    },
+    "espinas": {
+      "archivo": "04_pozo_y_espinas/espinas.png",
+      "ancho": 1701,
+      "alto": 506
+    },
+    "papa": {
+      "archivo": "05_coleccionables/papa.png",
+      "ancho": 797,
+      "alto": 538
+    },
+    "piedras": {
+      "archivo": "05_coleccionables/piedras.png",
+      "ancho": 1055,
+      "alto": 749
+    },
+    "polylepis": {
+      "archivo": "06_vegetacion_y_detalles/polylepis.png",
+      "ancho": 1430,
+      "alto": 1010
+    },
+    "frailejon": {
+      "archivo": "06_vegetacion_y_detalles/frailejon.png",
+      "ancho": 742,
+      "alto": 1220
+    },
+    "ichu": {
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "ancho": 1230,
+      "alto": 986
+    },
+    "chuquiragua": {
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "ancho": 1434,
+      "alto": 991
+    },
+    "gravilla": {
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "ancho": 2008,
+      "alto": 455
+    },
+    "musgo": {
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "ancho": 2060,
+      "alto": 611
+    },
+    "sombra_izquierda": {
+      "archivo": "07_primer_plano/sombra_izquierda.png",
+      "ancho": 1932,
+      "alto": 769
+    },
+    "sombra_derecha": {
+      "archivo": "07_primer_plano/sombra_derecha.png",
+      "ancho": 1915,
+      "alto": 777
+    },
+    "terraza_01": {
+      "archivo": "02_terreno/terrazas/terraza_01.png",
+      "ancho": 620,
+      "alto": 1460
+    },
+    "terraza_02": {
+      "archivo": "02_terreno/terrazas/terraza_02.png",
+      "ancho": 380,
+      "alto": 1320
+    },
+    "terraza_03": {
+      "archivo": "02_terreno/terrazas/terraza_03.png",
+      "ancho": 180,
+      "alto": 1200
+    },
+    "terraza_04": {
+      "archivo": "02_terreno/terrazas/terraza_04.png",
+      "ancho": 520,
+      "alto": 1060
+    },
+    "terraza_05": {
+      "archivo": "02_terreno/terrazas/terraza_05.png",
+      "ancho": 170,
+      "alto": 840
+    },
+    "terraza_06": {
+      "archivo": "02_terreno/terrazas/terraza_06.png",
+      "ancho": 480,
+      "alto": 980
+    },
+    "terraza_07": {
+      "archivo": "02_terreno/terrazas/terraza_07.png",
+      "ancho": 250,
+      "alto": 840
+    },
+    "terraza_08": {
+      "archivo": "02_terreno/terrazas/terraza_08.png",
+      "ancho": 500,
+      "alto": 700
+    },
+    "terraza_09": {
+      "archivo": "02_terreno/terrazas/terraza_09.png",
+      "ancho": 380,
+      "alto": 540
+    },
+    "terraza_10": {
+      "archivo": "02_terreno/terrazas/terraza_10.png",
+      "ancho": 200,
+      "alto": 540
+    }
+  },
+  "capas": [
+    {
+      "elemento": "fondo",
+      "archivo": "01_fondo/fondo.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 3840,
+      "alto": 2160,
+      "espejo_horizontal": false,
+      "parallax_x": 0.2,
+      "parallax_y": 0.2,
+      "orden_z": 0,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "niebla_del_pozo_Sala08",
+      "archivo": "04_pozo_y_espinas/pozo.png",
+      "x": 3450,
+      "y": 1607,
+      "ancho": 220,
+      "alto": 553,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 3,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_01",
+      "archivo": "02_terreno/terrazas/terraza_01.png",
+      "x": 0,
+      "y": 700,
+      "ancho": 620,
+      "alto": 1460,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_02",
+      "archivo": "02_terreno/terrazas/terraza_02.png",
+      "x": 620,
+      "y": 840,
+      "ancho": 380,
+      "alto": 1320,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_03",
+      "archivo": "02_terreno/terrazas/terraza_03.png",
+      "x": 1000,
+      "y": 960,
+      "ancho": 180,
+      "alto": 1200,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_04",
+      "archivo": "02_terreno/terrazas/terraza_04.png",
+      "x": 1180,
+      "y": 1100,
+      "ancho": 520,
+      "alto": 1060,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_05",
+      "archivo": "02_terreno/terrazas/terraza_05.png",
+      "x": 1700,
+      "y": 1320,
+      "ancho": 170,
+      "alto": 840,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_06",
+      "archivo": "02_terreno/terrazas/terraza_06.png",
+      "x": 1870,
+      "y": 1180,
+      "ancho": 480,
+      "alto": 980,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_07",
+      "archivo": "02_terreno/terrazas/terraza_07.png",
+      "x": 2350,
+      "y": 1320,
+      "ancho": 250,
+      "alto": 840,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_08",
+      "archivo": "02_terreno/terrazas/terraza_08.png",
+      "x": 2600,
+      "y": 1460,
+      "ancho": 500,
+      "alto": 700,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_09",
+      "archivo": "02_terreno/terrazas/terraza_09.png",
+      "x": 3100,
+      "y": 1620,
+      "ancho": 380,
+      "alto": 540,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "terraza_10",
+      "archivo": "02_terreno/terrazas/terraza_10.png",
+      "x": 3640,
+      "y": 1620,
+      "ancho": 200,
+      "alto": 540,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 10,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 590,
+      "y": 704,
+      "ancho": 44,
+      "alto": 145,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 976,
+      "y": 843,
+      "ancho": 47,
+      "alto": 135,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 1164,
+      "y": 963,
+      "ancho": 39,
+      "alto": 155,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 1676,
+      "y": 1104,
+      "ancho": 42,
+      "alto": 217,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 1864,
+      "y": 1183,
+      "ancho": 48,
+      "alto": 130,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 2320,
+      "y": 1183,
+      "ancho": 50,
+      "alto": 151,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 2577,
+      "y": 1322,
+      "ancho": 43,
+      "alto": 151,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 3074,
+      "y": 1463,
+      "ancho": 52,
+      "alto": 172,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 3452,
+      "y": 1623,
+      "ancho": 41,
+      "alto": 530,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "perfil_erosionado",
+      "archivo": "02_terreno/risco.png",
+      "x": 3630,
+      "y": 1622,
+      "ancho": 54,
+      "alto": 533,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 20,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_01",
+      "archivo": "02_terreno/borde_a.png",
+      "x": 0,
+      "y": 685,
+      "ancho": 628,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_02",
+      "archivo": "02_terreno/borde_b.png",
+      "x": 616,
+      "y": 825,
+      "ancho": 388,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_03",
+      "archivo": "02_terreno/borde_a.png",
+      "x": 996,
+      "y": 945,
+      "ancho": 188,
+      "alto": 62,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_04",
+      "archivo": "02_terreno/borde_b.png",
+      "x": 1176,
+      "y": 1085,
+      "ancho": 528,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_05",
+      "archivo": "02_terreno/borde_a.png",
+      "x": 1696,
+      "y": 1305,
+      "ancho": 170,
+      "alto": 36,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_06",
+      "archivo": "02_terreno/borde_b.png",
+      "x": 1866,
+      "y": 1165,
+      "ancho": 488,
+      "alto": 62,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_07",
+      "archivo": "02_terreno/borde_a.png",
+      "x": 2346,
+      "y": 1305,
+      "ancho": 258,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_08",
+      "archivo": "02_terreno/borde_b.png",
+      "x": 2596,
+      "y": 1445,
+      "ancho": 508,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_09",
+      "archivo": "02_terreno/borde_a.png",
+      "x": 3096,
+      "y": 1605,
+      "ancho": 380,
+      "alto": 62,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "borde_terraza_10",
+      "archivo": "02_terreno/borde_b.png",
+      "x": 3640,
+      "y": 1605,
+      "ancho": 200,
+      "alto": 62,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "losa_papa",
+      "archivo": "03_plataformas/losa_papa.png",
+      "x": 1300,
+      "y": 927,
+      "ancho": 180,
+      "alto": 87,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "losa_piedras",
+      "archivo": "03_plataformas/losa_piedras.png",
+      "x": 2700,
+      "y": 1287,
+      "ancho": 160,
+      "alto": 83,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 25,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 6,
+      "y": 721,
+      "ancho": 510,
+      "alto": 58,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 668,
+      "y": 865,
+      "ancho": 308,
+      "alto": 53,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 1212,
+      "y": 1122,
+      "ancho": 468,
+      "alto": 54,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 1898,
+      "y": 1204,
+      "ancho": 416,
+      "alto": 72,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 2630,
+      "y": 1485,
+      "ancho": 359,
+      "alto": 64,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 3170,
+      "y": 1645,
+      "ancho": 310,
+      "alto": 68,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "musgo",
+      "archivo": "06_vegetacion_y_detalles/musgo.png",
+      "x": 3652,
+      "y": 1646,
+      "ancho": 188,
+      "alto": 51,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 29,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 223,
+      "y": 680,
+      "ancho": 218,
+      "alto": 30,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 660,
+      "y": 822,
+      "ancho": 135,
+      "alto": 23,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 1120,
+      "y": 942,
+      "ancho": 58,
+      "alto": 23,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 1320,
+      "y": 1080,
+      "ancho": 198,
+      "alto": 33,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 1985,
+      "y": 1160,
+      "ancho": 200,
+      "alto": 28,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 2605,
+      "y": 1442,
+      "ancho": 159,
+      "alto": 21,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 3130,
+      "y": 1602,
+      "ancho": 180,
+      "alto": 27,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "gravilla",
+      "archivo": "06_vegetacion_y_detalles/gravilla.png",
+      "x": 3660,
+      "y": 1603,
+      "ancho": 137,
+      "alto": 24,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 31,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "polylepis",
+      "archivo": "06_vegetacion_y_detalles/polylepis.png",
+      "x": 82,
+      "y": 403,
+      "ancho": 475,
+      "alto": 300,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 3,
+      "y": 620,
+      "ancho": 118,
+      "alto": 83,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 522,
+      "y": 633,
+      "ancho": 94,
+      "alto": 70,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "frailejon",
+      "archivo": "06_vegetacion_y_detalles/frailejon.png",
+      "x": 675,
+      "y": 684,
+      "ancho": 115,
+      "alto": 159,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 814,
+      "y": 757,
+      "ancho": 114,
+      "alto": 86,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 945,
+      "y": 799,
+      "ancho": 55,
+      "alto": 44,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 1040,
+      "y": 889,
+      "ancho": 98,
+      "alto": 74,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 1254,
+      "y": 1039,
+      "ancho": 101,
+      "alto": 64,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 1485,
+      "y": 1018,
+      "ancho": 113,
+      "alto": 85,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 1948,
+      "y": 1088,
+      "ancho": 125,
+      "alto": 95,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 2190,
+      "y": 1082,
+      "ancho": 143,
+      "alto": 101,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 2415,
+      "y": 1244,
+      "ancho": 113,
+      "alto": 79,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 2814,
+      "y": 1369,
+      "ancho": 128,
+      "alto": 94,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 2945,
+      "y": 1374,
+      "ancho": 128,
+      "alto": 89,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "frailejon",
+      "archivo": "06_vegetacion_y_detalles/frailejon.png",
+      "x": 3255,
+      "y": 1458,
+      "ancho": 123,
+      "alto": 165,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 3140,
+      "y": 1545,
+      "ancho": 111,
+      "alto": 78,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "ichu",
+      "archivo": "06_vegetacion_y_detalles/ichu.png",
+      "x": 3404,
+      "y": 1562,
+      "ancho": 70,
+      "alto": 61,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "chuquiragua",
+      "archivo": "06_vegetacion_y_detalles/chuquiragua.png",
+      "x": 3734,
+      "y": 1552,
+      "ancho": 95,
+      "alto": 71,
+      "espejo_horizontal": true,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 34,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "papa",
+      "archivo": "05_coleccionables/papa.png",
+      "x": 1350,
+      "y": 875,
+      "ancho": 80,
+      "alto": 64,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 38,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "piedras",
+      "archivo": "05_coleccionables/piedras.png",
+      "x": 2740,
+      "y": 1241,
+      "ancho": 80,
+      "alto": 59,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 38,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "espinas",
+      "archivo": "04_pozo_y_espinas/espinas.png",
+      "x": 1702,
+      "y": 1269,
+      "ancho": 165,
+      "alto": 53,
+      "espejo_horizontal": false,
+      "parallax_x": 1,
+      "parallax_y": 1,
+      "orden_z": 39,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "sombra_izquierda",
+      "archivo": "07_primer_plano/sombra_izquierda.png",
+      "x": -22,
+      "y": 1810,
+      "ancho": 615,
+      "alto": 380,
+      "espejo_horizontal": false,
+      "parallax_x": 1.15,
+      "parallax_y": 1.15,
+      "orden_z": 60,
+      "imagen_con_colision": false
+    },
+    {
+      "elemento": "sombra_derecha",
+      "archivo": "07_primer_plano/sombra_derecha.png",
+      "x": 3640,
+      "y": 1910,
+      "ancho": 248,
+      "alto": 295,
+      "espejo_horizontal": false,
+      "parallax_x": 1.15,
+      "parallax_y": 1.15,
+      "orden_z": 60,
+      "imagen_con_colision": false
+    }
+  ],
+  "colisiones": {
+    "terrazas": [
+      {
+        "x": 0,
+        "y": 700,
+        "ancho": 620,
+        "alto": 1460
+      },
+      {
+        "x": 620,
+        "y": 840,
+        "ancho": 380,
+        "alto": 1320
+      },
+      {
+        "x": 1000,
+        "y": 960,
+        "ancho": 180,
+        "alto": 1200
+      },
+      {
+        "x": 1180,
+        "y": 1100,
+        "ancho": 520,
+        "alto": 1060
+      },
+      {
+        "x": 1700,
+        "y": 1320,
+        "ancho": 170,
+        "alto": 840
+      },
+      {
+        "x": 1870,
+        "y": 1180,
+        "ancho": 480,
+        "alto": 980
+      },
+      {
+        "x": 2350,
+        "y": 1320,
+        "ancho": 250,
+        "alto": 840
+      },
+      {
+        "x": 2600,
+        "y": 1460,
+        "ancho": 500,
+        "alto": 700
+      },
+      {
+        "x": 3100,
+        "y": 1620,
+        "ancho": 380,
+        "alto": 540
+      },
+      {
+        "x": 3640,
+        "y": 1620,
+        "ancho": 200,
+        "alto": 540
+      }
+    ],
+    "losa_papa": {
+      "x": 1300,
+      "y": 940,
+      "ancho": 180,
+      "alto": 40
+    },
+    "losa_piedras": {
+      "x": 2700,
+      "y": 1300,
+      "ancho": 160,
+      "alto": 40
+    },
+    "espinas": {
+      "x": 1700,
+      "y": 1280,
+      "ancho": 170,
+      "alto": 40
+    }
+  },
+  "conexiones": {
+    "sala04": {
+      "x": 0,
+      "y": 0,
+      "ancho": 24,
+      "alto": 700
+    },
+    "sala08": {
+      "x": 3480,
+      "y": 2136,
+      "ancho": 160,
+      "alto": 24
+    }
+  }
+}

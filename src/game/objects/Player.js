@@ -246,6 +246,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.lastGroundTick = NEVER; // sin segundo salto dentro del margen
       if (!held) vy *= MOVE.JUMP_CUT; // el botón ya se soltó: salto corto
       this.squash(0.86, 1.14);
+      this.scene.events.emit('sfx', 'salto');
     } else if (!held && vy < 0 && this.wasHoldingJump) {
       vy *= MOVE.JUMP_CUT; // soltó mientras subía
     }
@@ -262,7 +263,18 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     body.setVelocityY(vy);
 
     // --- aterrizaje
-    if (onFloor && !this.wasOnFloor && this.lastFallSpeed > 500) this.squash(1.12, 0.88);
+    if (onFloor && !this.wasOnFloor && this.lastFallSpeed > 500) {
+      this.squash(1.12, 0.88);
+      this.scene.events.emit('sfx', 'aterrizaje', { vol: Math.min(1.2, this.lastFallSpeed / 1100) });
+    }
+    // Pasos: uno cada ~0.3 s mientras camina (más seguidos si corre).
+    if (onFloor && Math.abs(body.velocity.x) > 80) {
+      this.stepTimer = (this.stepTimer ?? 0) - dt;
+      if (this.stepTimer <= 0) {
+        this.stepTimer = Math.abs(body.velocity.x) > 450 ? 0.22 : 0.32;
+        this.scene.events.emit('sfx', 'paso');
+      }
+    } else this.stepTimer = 0.05;
     // Altura de la caída: desde lo más alto del salto (o del borde) hasta donde aterriza.
     if (onFloor) {
       if (!this.wasOnFloor && this.airTopY !== undefined && this.y - this.airTopY > FALL_HURT) {
@@ -381,6 +393,13 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const vertical = this.autoClimb ? -1 : (this.controls.isDown('down') ? 1 : 0) - (this.controls.isDown('up') ? 1 : 0);
     this.setFlipX(zone.side < 0); // mira hacia la pared
     body.setVelocity(zone.side * 30, vertical * MOVE.CLIMB_SPEED); // pegado a la pared
+    if (vertical !== 0) {
+      this.climbSound = (this.climbSound ?? 0) - dt;
+      if (this.climbSound <= 0) {
+        this.climbSound = 0.26;
+        this.scene.events.emit('sfx', 'trepar');
+      }
+    }
     this.wasOnFloor = false;
 
     // Salto desde la pared: hacia afuera y un poco menos alto.

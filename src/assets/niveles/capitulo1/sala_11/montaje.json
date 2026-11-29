@@ -1,0 +1,343 @@
+{
+  "sala": "11 · Cruce del cauce",
+  "lienzo_arte": {
+    "ancho": 2172,
+    "alto": 724
+  },
+  "lienzo_juego": {
+    "ancho": 3840,
+    "alto": 1080
+  },
+  "capas": [
+    {
+      "id": "escenario",
+      "archivo": "02_escenario/escenario.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2172,
+      "alto": 724,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080,
+      "z": 0
+    },
+    {
+      "id": "cuerpo_01",
+      "archivo": "03_pozas/cuerpo_01.png",
+      "x": 380,
+      "y": 578,
+      "ancho": 76,
+      "alto": 41,
+      "x_juego": 672,
+      "y_juego": 862,
+      "ancho_juego": 134,
+      "alto_juego": 61,
+      "z": 11
+    },
+    {
+      "id": "cuerpo_02",
+      "archivo": "03_pozas/cuerpo_02.png",
+      "x": 570,
+      "y": 578,
+      "ancho": 77,
+      "alto": 41,
+      "x_juego": 1008,
+      "y_juego": 862,
+      "ancho_juego": 136,
+      "alto_juego": 61,
+      "z": 11
+    },
+    {
+      "id": "cuerpo_03",
+      "archivo": "03_pozas/cuerpo_03.png",
+      "x": 747,
+      "y": 578,
+      "ancho": 75,
+      "alto": 41,
+      "x_juego": 1321,
+      "y_juego": 862,
+      "ancho_juego": 132,
+      "alto_juego": 61,
+      "z": 11
+    },
+    {
+      "id": "superficie_01",
+      "archivo": "03_pozas/superficie_01.png",
+      "x": 377,
+      "y": 558,
+      "ancho": 88,
+      "alto": 20,
+      "x_juego": 667,
+      "y_juego": 832,
+      "ancho_juego": 155,
+      "alto_juego": 30,
+      "z": 12
+    },
+    {
+      "id": "superficie_02",
+      "archivo": "03_pozas/superficie_02.png",
+      "x": 567,
+      "y": 558,
+      "ancho": 87,
+      "alto": 20,
+      "x_juego": 1002,
+      "y_juego": 832,
+      "ancho_juego": 154,
+      "alto_juego": 30,
+      "z": 12
+    },
+    {
+      "id": "superficie_03",
+      "archivo": "03_pozas/superficie_03.png",
+      "x": 743,
+      "y": 558,
+      "ancho": 86,
+      "alto": 20,
+      "x_juego": 1314,
+      "y_juego": 832,
+      "ancho_juego": 152,
+      "alto_juego": 30,
+      "z": 12
+    },
+    {
+      "id": "interior_este_sala12",
+      "archivo": "04_tuneles/interior_este_sala12.png",
+      "x": 1929,
+      "y": 363,
+      "ancho": 209,
+      "alto": 195,
+      "x_juego": 3410,
+      "y_juego": 541,
+      "ancho_juego": 370,
+      "alto_juego": 291,
+      "z": 14
+    },
+    {
+      "id": "interior_oeste_sala10",
+      "archivo": "04_tuneles/interior_oeste_sala10.png",
+      "x": 0,
+      "y": 474,
+      "ancho": 114,
+      "alto": 90,
+      "x_juego": 0,
+      "y_juego": 707,
+      "ancho_juego": 202,
+      "alto_juego": 134,
+      "z": 14
+    },
+    {
+      "id": "fogata",
+      "archivo": "05_elementos/fogata.png",
+      "x": 1139,
+      "y": 468,
+      "ancho": 106,
+      "alto": 89,
+      "x_juego": 2014,
+      "y_juego": 698,
+      "ancho_juego": 187,
+      "alto_juego": 133,
+      "z": 18
+    },
+    {
+      "id": "roca_partida",
+      "archivo": "05_elementos/roca_partida.png",
+      "x": 892,
+      "y": 432,
+      "ancho": 174,
+      "alto": 126,
+      "x_juego": 1577,
+      "y_juego": 644,
+      "ancho_juego": 308,
+      "alto_juego": 188,
+      "z": 18
+    },
+    {
+      "id": "garras",
+      "archivo": "05_elementos/garras.png",
+      "x": 1428,
+      "y": 476,
+      "ancho": 158,
+      "alto": 83,
+      "x_juego": 2525,
+      "y_juego": 710,
+      "ancho_juego": 279,
+      "alto_juego": 124,
+      "z": 18
+    },
+    {
+      "id": "roca_frontal_este",
+      "archivo": "04_tuneles/roca_frontal_este.png",
+      "x": 2090,
+      "y": 346,
+      "ancho": 82,
+      "alto": 269,
+      "x_juego": 3695,
+      "y_juego": 516,
+      "ancho_juego": 145,
+      "alto_juego": 401,
+      "z": 40
+    },
+    {
+      "id": "roca_frontal_oeste",
+      "archivo": "04_tuneles/roca_frontal_oeste.png",
+      "x": 0,
+      "y": 478,
+      "ancho": 29,
+      "alto": 82,
+      "x_juego": 0,
+      "y_juego": 713,
+      "ancho_juego": 51,
+      "alto_juego": 122,
+      "z": 40
+    },
+    {
+      "id": "siluetas",
+      "archivo": "02_escenario/siluetas.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2172,
+      "alto": 724,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080,
+      "z": 50
+    }
+  ],
+  "lechos": [
+    {
+      "id": "lecho_01",
+      "archivo": "03_pozas/lecho_01.png",
+      "x": 377,
+      "y": 558,
+      "ancho": 88,
+      "alto": 61,
+      "x_juego": 667,
+      "y_juego": 832,
+      "ancho_juego": 155,
+      "alto_juego": 91,
+      "z": 10
+    },
+    {
+      "id": "lecho_02",
+      "archivo": "03_pozas/lecho_02.png",
+      "x": 567,
+      "y": 558,
+      "ancho": 87,
+      "alto": 61,
+      "x_juego": 1002,
+      "y_juego": 832,
+      "ancho_juego": 154,
+      "alto_juego": 91,
+      "z": 10
+    },
+    {
+      "id": "lecho_03",
+      "archivo": "03_pozas/lecho_03.png",
+      "x": 743,
+      "y": 558,
+      "ancho": 86,
+      "alto": 61,
+      "x_juego": 1314,
+      "y_juego": 832,
+      "ancho_juego": 152,
+      "alto_juego": 91,
+      "z": 10
+    }
+  ],
+  "pozas": [
+    {
+      "poza": "01",
+      "recorte_arte": {
+        "x": 381,
+        "y": 558,
+        "ancho": 76,
+        "alto": 14
+      },
+      "superficie_plano": {
+        "x": 700,
+        "y": 920,
+        "ancho": 160,
+        "alto": 120
+      }
+    },
+    {
+      "poza": "02",
+      "recorte_arte": {
+        "x": 570,
+        "y": 558,
+        "ancho": 77,
+        "alto": 14
+      },
+      "superficie_plano": {
+        "x": 1000,
+        "y": 920,
+        "ancho": 160,
+        "alto": 120
+      }
+    },
+    {
+      "poza": "03",
+      "recorte_arte": {
+        "x": 748,
+        "y": 558,
+        "ancho": 75,
+        "alto": 14
+      },
+      "superficie_plano": {
+        "x": 1300,
+        "y": 920,
+        "ancho": 160,
+        "alto": 120
+      }
+    }
+  ],
+  "tuneles": {
+    "orden_z_inti": 25,
+    "rocas_frontales_con_colision": false,
+    "parallax": 1,
+    "piso_estacionario": true,
+    "oeste_arte": {
+      "x_desde": 0,
+      "x_hasta": 112,
+      "y_pies": 554
+    },
+    "este_arte": {
+      "x_desde": 1940,
+      "x_hasta": 2172,
+      "y_pies": 554
+    },
+    "este_disparador_visual_juego": {
+      "x": 3816,
+      "y": 826
+    },
+    "nota": "Para ocultación completa, activa la transición cuando el sprite haya avanzado detrás de la roca. Los tramos este y oeste mantienen un piso continuo."
+  },
+  "conexiones_plano": {
+    "sala08": {
+      "x": 0,
+      "y": 0,
+      "ancho": 260,
+      "alto": 24
+    },
+    "sala10": {
+      "x": 0,
+      "y": 600,
+      "ancho": 24,
+      "alto": 260
+    },
+    "sala12": {
+      "x": 3816,
+      "y": 300,
+      "ancho": 24,
+      "alto": 560
+    },
+    "sala13": {
+      "x": 2840,
+      "y": 1056,
+      "ancho": 160,
+      "alto": 24
+    }
+  }
+}

@@ -102,7 +102,7 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
     this.setOrigin(0.5, 1).setScale(this.kind.scale);
     this.body.setSize(120, 44).setOffset(28, 36);
     this.body.setGravityY(GRAVITY).setMaxVelocityY(1100).setDragX(1200);
-    this.art = setupArt(this, ART, ANIMS, { height: 82 * this.kind.scale, body: { width: 110 * this.kind.scale, height: 46 * this.kind.scale } });
+    this.art = setupArt(this, ART, ANIMS, { height: 82 * this.kind.scale, body: { width: 110 * this.kind.scale, height: 46 * this.kind.scale }, sink: 13 }); // pisa el suelo (caminando, durmiendo)
 
     // Sin cuadros: dos ojos que brillan sobre la figura provisional.
     const eye = radialTexture(scene, 'ojo-sombra', 8, 0xe8d27a, 0.9);
@@ -151,6 +151,7 @@ export default class SombraPajonal extends Phaser.Physics.Arcade.Sprite {
 
   hit(fromX, amount = 1) {
     if (!this.awake || this.fled) return;
+    this.scene.events.emit('sfx', 'sombra_herida');
     this.alert = true; // un golpe la despierta y la pone en guardia
     this.valor -= amount;
     const dir = Math.sign(this.x - fromX) || 1;

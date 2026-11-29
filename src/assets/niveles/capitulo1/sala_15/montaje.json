@@ -1,0 +1,195 @@
+{
+  "sala": "15 · Angostura",
+  "lienzo_arte": {
+    "ancho": 2172,
+    "alto": 724
+  },
+  "lienzo_juego": {
+    "ancho": 3840,
+    "alto": 1080
+  },
+  "origen": "arriba a la izquierda, Y hacia abajo",
+  "capas": [
+    {
+      "id": "fondo_registrado",
+      "archivo": "02_montaje_fiel/fondo_registrado.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2172,
+      "alto": 724,
+      "z": 0,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080
+    },
+    {
+      "id": "piso_continuo",
+      "archivo": "02_montaje_fiel/piso_continuo.png",
+      "x": 19,
+      "y": 510,
+      "ancho": 2152,
+      "alto": 213,
+      "z": 10,
+      "x_juego": 34,
+      "y_juego": 761,
+      "ancho_juego": 3804,
+      "alto_juego": 318
+    },
+    {
+      "id": "techo_escalonado",
+      "archivo": "02_montaje_fiel/techo_escalonado.png",
+      "x": 1047,
+      "y": 0,
+      "ancho": 1124,
+      "alto": 458,
+      "z": 12,
+      "x_juego": 1851,
+      "y_juego": 0,
+      "ancho_juego": 1987,
+      "alto_juego": 683
+    },
+    {
+      "id": "interior_tunel_oeste",
+      "archivo": "02_montaje_fiel/interior_tunel_oeste.png",
+      "x": 51,
+      "y": 217,
+      "ancho": 240,
+      "alto": 326,
+      "z": 20,
+      "x_juego": 90,
+      "y_juego": 324,
+      "ancho_juego": 424,
+      "alto_juego": 486
+    },
+    {
+      "id": "huellas_en_barro",
+      "archivo": "02_montaje_fiel/huellas_en_barro.png",
+      "x": 550,
+      "y": 530,
+      "ancho": 1191,
+      "alto": 57,
+      "z": 25,
+      "x_juego": 972,
+      "y_juego": 791,
+      "ancho_juego": 2106,
+      "alto_juego": 85
+    },
+    {
+      "id": "siluetas_frente",
+      "archivo": "02_montaje_fiel/siluetas_frente.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2171,
+      "alto": 723,
+      "z": 55,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3838,
+      "alto_juego": 1079
+    },
+    {
+      "id": "roca_frontal_oeste",
+      "archivo": "02_montaje_fiel/roca_frontal_oeste.png",
+      "x": 0,
+      "y": 73,
+      "ancho": 93,
+      "alto": 570,
+      "z": 60,
+      "x_juego": 0,
+      "y_juego": 109,
+      "ancho_juego": 164,
+      "alto_juego": 850
+    }
+  ],
+  "recursos_independientes": {
+    "fondo": {
+      "archivo": "03_recursos_independientes/fondo.png",
+      "ancho": 2172,
+      "alto": 724
+    },
+    "techo": {
+      "archivo": "03_recursos_independientes/techo.png",
+      "ancho": 2156,
+      "alto": 703
+    },
+    "piso": {
+      "archivo": "03_recursos_independientes/piso.png",
+      "ancho": 2142,
+      "alto": 268
+    },
+    "tunel": {
+      "archivo": "03_recursos_independientes/tunel.png",
+      "ancho": 2158,
+      "alto": 711
+    },
+    "roca_frontal": {
+      "archivo": "03_recursos_independientes/roca_frontal.png",
+      "ancho": 306,
+      "alto": 1748
+    },
+    "huellas": {
+      "archivo": "03_recursos_independientes/huellas.png",
+      "ancho": 2109,
+      "alto": 190
+    },
+    "silueta": {
+      "archivo": "03_recursos_independientes/silueta.png",
+      "ancho": 2144,
+      "alto": 384
+    }
+  },
+  "juego": {
+    "parallax_montaje_fiel": 1,
+    "orden_inti": 45,
+    "orden_ocultador": 60,
+    "ocultador_con_colision": false,
+    "piso_pintado_aprox": {
+      "x": 1768,
+      "y": 824
+    },
+    "umbral_pintado_aprox": {
+      "x": 127,
+      "y": 794
+    }
+  },
+  "plano": {
+    "piso": {
+      "x": 0,
+      "y": 860,
+      "ancho": 3840,
+      "alto": 220
+    },
+    "techo": [
+      {
+        "x": 2000,
+        "y": 0,
+        "ancho": 1840,
+        "alto": 300
+      },
+      {
+        "x": 2800,
+        "y": 0,
+        "ancho": 1040,
+        "alto": 500
+      }
+    ]
+  },
+  "conexion_oeste": {
+    "destino": "sala14",
+    "bidireccional": true,
+    "disparador_sugerido": {
+      "x": 0,
+      "y": 520,
+      "ancho": 24,
+      "alto": 340
+    },
+    "entrada_desde_sala14": {
+      "x": 150,
+      "y_pies": 860
+    },
+    "actualizar_sala14": {
+      "sin_retorno": false
+    }
+  }
+}

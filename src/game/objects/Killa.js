@@ -7,6 +7,11 @@ import { hasSprites, createAnims, spriteMetrics, FEET_SINK } from './characterSp
 // Sus cuadros de magia (arco de luna) quedan listos para los interludios en que se juega con ella.
 
 const FOLLOW = 85; //   distancia detrás de la abuelita
+/**
+ * Killa no sale del espacio de la casa (del corral a la fogata, nivel00.js): si la abuelita se va
+ * más lejos (a la chacra, al bosque…), Killa se queda en el borde, jugando con su bastón.
+ */
+const HOUSE = { from: 480, to: 1880 };
 const WALK = 70;
 const RUN = 190;
 
@@ -36,7 +41,7 @@ export default class Killa extends Phaser.GameObjects.Sprite {
     const g = this.grandma;
     // Se queda del lado de atrás de la abuelita según hacia dónde mira ella.
     const behind = g.flipX ? 1 : -1;
-    const target = g.x + behind * FOLLOW;
+    const target = Phaser.Math.Clamp(g.x + behind * FOLLOW, HOUSE.from, HOUSE.to);
     const dx = target - this.x;
     if (Math.abs(dx) > 10) {
       const speed = Math.abs(dx) > 260 ? RUN : WALK;

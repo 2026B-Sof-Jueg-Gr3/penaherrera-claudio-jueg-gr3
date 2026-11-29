@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import Sonido from '../systems/Sonido.js';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, TEXT_SIZE } from '../config/scale.js';
 import { MENU_BINDINGS, PLAYER_BINDINGS } from '../config/controls.js';
@@ -63,6 +64,9 @@ export default class Game extends Phaser.Scene {
   }
 
   create() {
+    Sonido.attach(this);
+    Sonido.musica('explora');
+    Sonido.ambiente({ viento: 0.7 });
     this.paused = false;
     this.busy = true;
     // La escena se reutiliza entre partidas: lo de la vez anterior no debe quedar marcado

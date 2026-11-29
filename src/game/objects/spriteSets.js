@@ -5,7 +5,7 @@
 //
 // Un «juego» de cuadros es una carpeta con sus PNG, nombrado por su ruta sin «fotogramas»:
 //   'sombra_del_pajonal/embestida', 'bestia_roja/succion_y_trago',
-//   'dos_caminates/caminante_robusto_killa/caminata', 'inti/ataques_direccionales/aire/abajo/efecto'.
+//   'dos_caminantes/caminante_robusto_killa/caminata', 'inti/ataques_direccionales/aire/abajo/efecto'.
 // Las carpetas `atlas` (las hojas completas, con fondo) no se cargan: ya vienen en cuadros sueltos.
 // Si falta una carpeta, quien la usa sigue con su dibujo provisional.
 
@@ -69,7 +69,11 @@ export function makeAnim(scene, key, set, def = {}) {
  * pantalla, y fija el apoyo (los pies, o el centro si vuela) y la caja de choque `body`
  * (ancho × alto en pantalla). Devuelve la escala, o 0 si faltan los cuadros (dibujo provisional).
  */
-export function setupArt(sprite, base, anims, { height, body, ref = 'reposo', center = false }) {
+/**
+ * `sink`: cuántos px de pantalla se hunden los pies bajo la línea del suelo del cuerpo (como Inti,
+ * que se hunde ≈ 14 px en el pasto): sin eso, los dibujos con aire bajo las patas parecen flotar.
+ */
+export function setupArt(sprite, base, anims, { height, body, ref = 'reposo', center = false, sink = 0 }) {
   const scene = sprite.scene;
   if (!hasSet(`${base}/${ref}`) || !scene.textures.exists(setFrame(`${base}/${ref}`, 1))) return 0;
   for (const [name, def] of Object.entries(anims)) makeAnim(scene, `${base}:${name}`, `${base}/${def.folder ?? name}`, def);
@@ -80,7 +84,7 @@ export function setupArt(sprite, base, anims, { height, body, ref = 'reposo', ce
   if (sprite.body && body) {
     const bw = body.width / scale;
     const bh = body.height / scale;
-    const oy = center ? m.centerY - bh / 2 : m.bottom - bh;
+    const oy = (center ? m.centerY - bh / 2 : m.bottom - bh) - sink / scale;
     sprite.body.setSize(bw, bh, false).setOffset(m.centerX - bw / 2, oy);
   }
   return scale;

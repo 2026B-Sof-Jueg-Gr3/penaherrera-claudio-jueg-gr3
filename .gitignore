@@ -10,9 +10,9 @@ Thumbs.db
 
 # Contexto de trabajo (se queda en el equipo, no se sube al repositorio):
 # herramientas y skills del asistente, documentos de diseño y arte, y las hojas originales
-# de donde se recortaron las piezas del juego.
+# de donde se recortaron las piezas del juego (fuentes_arte/: fuera del juego).
 .claude/
 .agents/
 docs/
 GUAGUA_DIRECCION_ARTISTICA.md
-src/assets/hojas_originales/
+fuentes_arte/

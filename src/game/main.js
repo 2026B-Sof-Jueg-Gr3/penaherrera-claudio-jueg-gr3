@@ -19,6 +19,7 @@ import GameOver from './scenes/GameOver.js';
 import Bag from './scenes/Bag.js';
 import Talk from './scenes/Talk.js';
 import Quebrada from './scenes/Quebrada.js';
+import Sonido from './systems/Sonido.js';
 
 // Configuración del juego (estetica.md §1, flujo.md §1).
 // Escenas: carga, menú, controles, narrativa, nivel, interfaz del nivel y desmayo.
@@ -47,8 +48,12 @@ const config = {
 };
 
 const game = new Phaser.Game(config);
+Sonido.init(); // música, ambiente y efectos andinos (systems/Sonido.js); M: silencio
 
 // Solo en desarrollo: acceso desde la consola del navegador para depurar (`__GUAGUA__.scene…`).
-if (import.meta.env.DEV) window.__GUAGUA__ = game;
+if (import.meta.env.DEV) {
+  window.__GUAGUA__ = game;
+  window.__SONIDO__ = Sonido;
+}
 
 export default game;

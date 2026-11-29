@@ -99,7 +99,7 @@ export default class RodadorPiedra extends Phaser.Physics.Arcade.Sprite {
     this.valor = KIND.valor;
     this.awake = false;
     this.setOrigin(0.5, 1);
-    this.art = setupArt(this, ART, ANIMS, { height: 74, body: LEGS });
+    this.art = setupArt(this, ART, ANIMS, { height: 74, body: LEGS, sink: 10 }); // pisa el suelo
     if (this.art) this.feet = { x: this.body.offset.x + this.body.sourceWidth / 2, y: this.body.offset.y + this.body.sourceHeight };
     this.body.setGravityY(GRAVITY).setMaxVelocityY(1100).setDragX(600);
     this.setFlipX((def.dir ?? 1) < 0);
@@ -156,6 +156,7 @@ export default class RodadorPiedra extends Phaser.Physics.Arcade.Sprite {
 
   hit(fromX, amount = 1) {
     if (!this.awake || this.fled) return;
+    this.scene.events.emit('sfx', 'rodador_herido');
     if (CURLED.has(this.state)) {
       // Enrollado, el golpe rebota. Si dormía, se despierta.
       this.scene.events.emit('enemy-say', { x: this.x, y: this.y - 90, text: '¡tonc!' });

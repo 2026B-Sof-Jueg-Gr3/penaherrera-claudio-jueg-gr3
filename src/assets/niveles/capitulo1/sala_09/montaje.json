@@ -1,0 +1,75 @@
+{
+  "sala": "09 · Ladera de grava",
+  "lienzo_juego": {
+    "ancho": 3840,
+    "alto": 1620
+  },
+  "montaje_fiel": {
+    "ancho": 1930,
+    "alto": 815,
+    "ancla": "superior izquierda",
+    "filtrado": "Componer primero a 1930 × 815 y escalar el grupo como una unidad.",
+    "capas": [
+      {
+        "archivo": "02_montaje_fiel/01_bosque_y_luz.png",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "parallax_x": 1,
+        "parallax_y": 1
+      },
+      {
+        "archivo": "02_montaje_fiel/02_ladera_grava_y_vegetacion.png",
+        "x": 0,
+        "y": 0,
+        "z": 10,
+        "parallax_x": 1,
+        "parallax_y": 1
+      },
+      {
+        "archivo": "02_montaje_fiel/03_detalles_espinas.png",
+        "x": 0,
+        "y": 0,
+        "z": 20,
+        "parallax_x": 1,
+        "parallax_y": 1
+      },
+      {
+        "archivo": "02_montaje_fiel/04_cortina_de_agua_y_bruma.png",
+        "x": 0,
+        "y": 0,
+        "z": 30,
+        "parallax_x": 1,
+        "parallax_y": 1
+      },
+      {
+        "archivo": "02_montaje_fiel/05_siluetas_del_marco.png",
+        "x": 0,
+        "y": 0,
+        "z": 40,
+        "parallax_x": 1,
+        "parallax_y": 1
+      }
+    ]
+  },
+  "salida_sala12": {
+    "x": 3400,
+    "y": 1596,
+    "ancho": 240,
+    "alto": 24
+  },
+  "zonas_espinas": [
+    {
+      "x": 2075,
+      "y": 936,
+      "ancho": 87.5,
+      "alto": 34
+    },
+    {
+      "x": 2162.5,
+      "y": 966,
+      "ancho": 87.5,
+      "alto": 34
+    }
+  ]
+}

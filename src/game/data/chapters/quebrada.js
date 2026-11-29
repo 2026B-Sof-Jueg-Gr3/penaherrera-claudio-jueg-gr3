@@ -154,32 +154,6 @@ const POZO_08 = shaft([
   [310, 'R'], //                                arriba: se trepa por la pared a la 05
 ]);
 
-// Pozo de la sala 06: la cornisa L de 1290 sale al oeste (08); arriba, al puente (02).
-const POZO_06 = shaft([
-  [2980, 'M', { x1: 780 }],
-  [2850, 'R', { x2: 1760 }],
-  [2720, 'M', { raiz: true }],
-  [2590, 'L'],
-  [2460, 'M', { grueso: 80 }],
-  [2330, 'R'],
-  [2200, 'M', { raiz: true, x1: 860 }],
-  [2070, 'L', { x1: 140 }],
-  [1940, 'M'],
-  [1810, 'R', { x2: 1700 }],
-  [1680, 'M', { raiz: true }],
-  [1550, 'L', { x1: 180 }],
-  [1420, 'M', { grueso: 70 }],
-  [1290, 'L'], //                               salida al oeste
-  [1160, 'M', { raiz: true }],
-  [1030, 'R'],
-  [900, 'M'],
-  [770, 'L', { x1: 160 }],
-  [640, 'M', { raiz: true, x1: 860 }],
-  [510, 'R', { x2: 1720 }],
-  [380, 'M'],
-  [250, 'L'], //                                arriba: se trepa por la pared al puente
-]);
-
 const ROOMS = {
   // ======================================================================= 1 · BORDE
   '01': {
@@ -339,29 +313,44 @@ const ROOMS = {
     map: { col: 2, row: 1 },
     w: 1920,
     h: 3240,
+    // Kit modular del autor (capitulo1/sala_06): cada repisa en la superficie pintada
+    // (superficies_ajustadas_a_la_pintura del montaje). Las cornisas y las rocas del centro se
+    // atraviesan desde abajo: la sala se sube en zigzag.
     solids: [
-      floor(0, 300, 3120, 3240),
-      floor(600, 1600, 3120, 3240),
-      floor(1760, 1920, 3120, 3240),
-      R(1600, 3120, 160, 40, { shortcut: 'raiz-agua' }),
-      ...POZO_06.solids,
+      floor(0, 309, 2862, 3240), //       el suelo, con el pozo a la 09 (309–576)
+      floor(576, 1525, 2862, 3240), //    y el hueco de la raíz a la 12 (1525–1717)
+      floor(1717, 1920, 2862, 3240),
+      R(1520, 2851, 203, 21, { shortcut: 'raiz-agua' }), // la tapa de raíces (cerrada)
     ],
-    ledges: POZO_06.ledges,
-    spikes: [espinas(900, 1250, 3120)],
-    climbs: [edgeClimb(-1, 1920, 250)],
+    ledges: [
+      raiz(43, 720, 352), raiz(843, 1056, 464), raiz(1195, 1872, 341), raiz(1125, 1813, 565),
+      raiz(800, 1067, 682), raiz(53, 709, 767), raiz(837, 1061, 874), raiz(1136, 1888, 1012),
+      raiz(795, 1078, 1098), raiz(0, 747, 1354), raiz(837, 1061, 1322), raiz(96, 720, 1561),
+      raiz(805, 1077, 1609), raiz(1136, 1883, 1700), raiz(837, 1056, 1812), raiz(37, 720, 1993),
+      raiz(795, 1078, 2041), raiz(1147, 1856, 2142), raiz(821, 1056, 2249), raiz(43, 752, 2409),
+      raiz(805, 1077, 2483), raiz(1120, 1824, 2595), raiz(800, 1035, 2702),
+      // Rocas añadidas del mismo kit (KitsSalas.js): peldaños donde el zigzag pintado es más alto
+      // que el salto de Inti.
+      raiz(850, 1050, 1460), raiz(862, 1048, 1210), raiz(845, 1050, 1925),
+    ],
+    spikes: [espinas(923, 1222, 2862)],
+    // Arriba a la izquierda se trepa la pared hasta el puente (sala 02). A la derecha, el risco
+    // pintado entre las cornisas de 2142 y 1012 se trepa: los huecos del zigzag de en medio
+    // (1993 → 1812, 1561 → 1354 y 1322 → 1098) son más altos que el salto de Inti.
+    climbs: [R(0, -400, 60, 752, { side: -1 }), R(1840, 1012, 80, 1130, { side: 1 })],
     exits: [
-      { side: 'top', from: 0, to: 260, room: '02', entry: 'hoyo' },
-      { side: 'left', from: 990, to: 1290, room: '08', entry: 'este' },
-      { side: 'bottom', from: 300, to: 600, room: '09', entry: 'arriba', oneWay: true },
-      { side: 'bottom', from: 1600, to: 1760, room: '12', entry: 'raiz-abajo', shortcut: 'raiz-agua' },
+      { side: 'top', from: 0, to: 140, room: '02', entry: 'hoyo' },
+      { side: 'left', from: 1183, to: 1354, room: '08', entry: 'este', at: 20 }, // el sensor al fondo de la cueva, tras el labio
+      { side: 'bottom', from: 309, to: 576, room: '09', entry: 'arriba', oneWay: true },
+      { side: 'bottom', from: 1525, to: 1717, room: '12', entry: 'raiz-abajo', shortcut: 'raiz-agua' },
     ],
-    entries: { arriba: { x: 150, y: 60 }, oeste: { x: 120, y: 1290 }, raiz: { x: 1840, y: 3120 } },
-    enemies: [aleteo(40, 2400, zona(0, 1150, 2150, 3050)), aleteo(1880, 1650, zona(800, 1920, 1450, 2000)), aleteo(1880, 760, zona(800, 1920, 450, 1150))],
-    items: [planta('06-valeriana', 'Valeriana', 420, 1550)],
+    entries: { arriba: { x: 150, y: 60 }, oeste: { x: 90, y: 1354 }, raiz: { x: 1800, y: 2862 } },
+    enemies: [aleteo(400, 2250, zona(0, 1150, 2050, 2800)), aleteo(1700, 1550, zona(800, 1920, 1350, 1950)), aleteo(1700, 800, zona(800, 1920, 450, 1150))],
+    items: [planta('06-valeriana', 'Valeriana', 420, 1561)],
     labels: [
-      { x: 450, y: 3000, text: '↓ ladera de grava\n(sin vuelta)' },
-      { x: 1680, y: 3020, text: 'Raíz enredada\n(se suelta desde abajo)' },
-      { x: 300, y: 1180, text: '← al pozo' },
+      { x: 440, y: 2780, text: '↓ ladera de grava\n(sin vuelta)' },
+      { x: 1620, y: 2760, text: 'Raíz enredada\n(se suelta desde abajo)' },
+      { x: 300, y: 1250, text: '← al pozo' },
       { x: 300, y: 140, text: '↑ W: al puente' },
     ],
   },
@@ -375,7 +364,8 @@ const ROOMS = {
     solids: [
       R(500, 0, 1000, 680), // la cornisa de arriba es el techo: 80 px de paso, solo agachado (S)
       floor(0, 1500, 760, 2160),
-      floor(1500, 1700, 1980, 2160),
+      R(0, -400, 60, 1160), //    la pared de roca de la izquierda: se trepa por su filo
+      floor(1500, 1700, 2008, 2160), // la roca de la salida, a la altura pintada
       roca(1520, 1720, 1590), //  piedra suelta en el pozo
     ],
     // Raíces a un lado y otro del pozo, hasta el paso de la cornisa (760).
@@ -389,16 +379,16 @@ const ROOMS = {
       raiz(1680, 1920, 950),
       raiz(1500, 1700, 880),
     ],
-    spikes: [espinas(1500, 1600, 1980)],
-    climbs: [edgeClimb(-1, 1920, 760)],
+    spikes: [espinas(1500, 1600, 2008)], // sobre la roca (como el dibujo de las espinas, ya asentado)
+    climbs: [R(60, -400, 60, 1160, { side: -1 })],
     exits: [
       { side: 'top', from: 0, to: 260, room: '04', entry: 'hoyo' },
       { side: 'bottom', from: 1700, to: 1920, room: '10', entry: 'arriba' },
     ],
-    entries: { arriba: { x: 150, y: 60 }, abajo: { x: 1650, y: 1980 } },
+    entries: { arriba: { x: 150, y: 60 }, abajo: { x: 1650, y: 2008 } },
     enemies: [aleteo(1880, 1300, zona(1500, 1920, 900, 1850))],
     items: [planta('07-valeriana', 'Valeriana', 1200, 760)],
-    breakables: [ramas('07-ramas', 430, 600, 60, 160)], // tapan la entrada del paso bajo la cornisa
+    breakables: [ramas('07-ramas', 505, 680, 50, 80)], // tapan la entrada del paso bajo la cornisa
     labels: [
       { x: 300, y: 600, text: 'S: agacharse para pasar →' },
       { x: 1000, y: 640, text: 'Luz que se filtra por las grietas' },
@@ -453,31 +443,33 @@ const ROOMS = {
     map: { col: 0, row: 3 },
     w: 3840,
     h: 1080,
+    // Bloques ajustados al arte del kit (capitulo1/sala_10): cada superficie en el borde pintado.
     solids: [
-      floor(0, 700, 860, 1080),
-      floor(860, 1150, 860, 1080), //   piedra ancha: hueco de combate entre pozas
-      floor(1310, 1600, 820, 1080),
-      floor(1760, 2050, 880, 1080),
-      floor(2210, 2500, 840, 1080),
-      floor(2660, 3840, 860, 1080),
+      floor(0, 610, 765, 1080),
+      floor(780, 1043, 767, 1080), //   piedra entre pozas: hueco de combate
+      floor(1218, 1533, 685, 1080), //  la roca alta
+      floor(1533, 1667, 830, 1080), //  el suelo de las espinas
+      floor(1667, 2010, 758, 1080),
+      floor(2169, 2438, 730, 1080),
+      floor(2610, 3840, 760, 1080),
       R(0, 1040, 3840, 40), //          el fondo de las pozas
-      roca(1420, 1600, 660), //         repisa alta: por encima de la poza con espinas
+      roca(1320, 1560, 510), //         la losa flotante sobre la roca alta
     ],
-    water: [R(700, 900, 160, 140), R(1150, 900, 160, 140), R(2050, 900, 160, 140), R(2500, 900, 160, 140)],
-    spikes: [espinas(1600, 1760, 1040)],
-    climbs: [edgeClimb(-1, 3840, 860)],
+    water: [R(610, 805, 170, 235), R(1043, 805, 175, 235), R(2010, 800, 159, 240), R(2438, 800, 172, 240)],
+    spikes: [espinas(1533, 1667, 830)],
+    climbs: [edgeClimb(-1, 3840, 765)],
     exits: [
       { side: 'top', from: 0, to: 260, room: '07', entry: 'abajo' },
-      { side: 'right', from: 300, to: 860, room: '11', entry: 'oeste' },
+      { side: 'right', from: 300, to: 860, room: '11', entry: 'oeste', at: 3690 }, // al entrar a la cueva
     ],
-    entries: { arriba: { x: 150, y: 60 }, este: { x: 3700, y: 860 } },
+    entries: { arriba: { x: 150, y: 60 }, este: { x: 3600, y: 760 } },
     enemies: [
-      sombra(1000, 860, 870, 1140),
-      sombra(2900, 860, 2680, 3500),
+      sombra(910, 767, 790, 1035),
+      sombra(2900, 760, 2680, 3500),
       aleteo(1225, 560, zona(700, 1700, 300, 850)),
       aleteo(2125, 560, zona(1650, 2600, 300, 850)),
     ],
-    items: [piedras('10-piedras', 1500, 660, 3), comida('10-papa', 3250, 860, 'mortiño')],
+    items: [piedras('10-piedras', 1440, 510, 3), comida('10-papa', 3250, 760, 'mortiño')],
     labels: [
       { x: 1600, y: 600, text: 'Pozas: piedras a distintas alturas' },
       { x: 1680, y: 960, text: 'espinas' },
@@ -488,29 +480,33 @@ const ROOMS = {
     map: { col: 1, row: 3 },
     w: 3840,
     h: 1080,
+    // Bloques ajustados al arte del kit (capitulo1/sala_11).
     solids: [
-      floor(0, 700, 860, 1080),
-      floor(860, 1000, 880, 1080), //   apoyos bajos junto al agua
-      floor(1160, 1300, 880, 1080),
-      floor(1460, 2840, 860, 1080),
-      floor(3000, 3840, 860, 1080),
-      R(700, 1040, 760, 40), //         el lecho del arroyo
-      roca(350, 650, 700), //           subida a la salida elevada (al pozo)
-      roca(0, 400, 540),
-      R(1640, 700, 110, 160), //        la roca partida
-      R(1770, 740, 110, 120),
-      roca(2420, 2660, 720), //         mirador sobre la fogata
+      floor(0, 667, 828, 1080),
+      floor(822, 1002, 813, 1080), //   apoyos entre las pozas
+      floor(1156, 1314, 820, 1080),
+      floor(1466, 2790, 828, 1080),
+      floor(2920, 3840, 820, 1080),
+      R(667, 1040, 799, 40), //         el lecho del arroyo
+      R(-60, 600, 60, 260), //          tope tras la boca del túnel: trepando, Inti no se sale por ahí
+      R(1600, 650, 150, 178), //        la roca partida
+      R(1750, 697, 120, 131),
+      roca(2600, 2780, 720), //         la roca inclinada sobre la fogata
     ],
-    water: [R(700, 920, 160, 120), R(1000, 920, 160, 120), R(1300, 920, 160, 120)],
-    climbs: [edgeClimb(-1, 3840, 540)],
+    // Las repisas de la pared izquierda (se atraviesan desde abajo); la de junto a la fogata.
+    // El lomo musgoso sobre la boca del túnel es el escalón: suelo → lomo → repisa baja → alta.
+    ledges: [raiz(0, 480, 487), raiz(433, 767, 600), raiz(70, 235, 656), raiz(2295, 2550, 632)],
+    water: [R(667, 840, 155, 200), R(1002, 840, 154, 200), R(1314, 840, 152, 200)],
+    // La pared musgosa de la izquierda, sobre la boca del túnel: se trepa saltando hacia ella (W).
+    climbs: [R(0, -400, 90, 1228, { side: -1 })],
     exits: [
-      { side: 'left', from: 600, to: 860, room: '10', entry: 'este' },
-      { side: 'right', from: 300, to: 860, room: '12', entry: 'oeste' },
+      { side: 'left', from: 760, to: 860, room: '10', entry: 'este', at: 60 }, // al entrar al túnel
+      { side: 'right', from: 300, to: 860, room: '12', entry: 'oeste', at: 3660 }, // al entrar a la cueva
       { side: 'top', from: 0, to: 260, room: '08', entry: 'abajo' },
-      { side: 'bottom', from: 2840, to: 3000, room: '13', entry: 'arriba' },
+      { side: 'bottom', from: 2790, to: 2920, room: '13', entry: 'arriba' },
     ],
-    entries: { oeste: { x: 150, y: 860 }, este: { x: 3700, y: 860 }, arriba: { x: 150, y: 60 }, hoyo: { x: 3100, y: 860 }, fogata: { x: 2200, y: 860 } },
-    fogata: { x: 2100, y: 860 },
+    entries: { oeste: { x: 150, y: 828 }, este: { x: 3560, y: 820 }, arriba: { x: 150, y: 60 }, hoyo: { x: 3000, y: 820 }, fogata: { x: 2250, y: 828 } },
+    fogata: { x: 2107, y: 828 },
     labels: [
       { x: 1760, y: 620, text: 'LA ROCA PARTIDA (para ubicarse)' },
       { x: 2100, y: 700, text: 'Fogata: E para descansar y guardar' },
@@ -524,18 +520,20 @@ const ROOMS = {
     map: { col: 2, row: 3 },
     w: 1920,
     h: 1080,
-    solids: [floor(0, 1920, 860, 1080), roca(300, 520, 700), roca(620, 820, 580)],
-    climbs: [R(1840, -400, 80, 1260, { side: 1, shortcut: 'raiz-agua' })],
-    curtain: R(1050, 0, 300, 860), // el agua cae delante de Inti
+    // Bloques ajustados al arte del kit (capitulo1/sala_12).
+    solids: [floor(0, 1920, 805, 1080), roca(320, 580, 580), roca(660, 880, 457), R(1870, -400, 50, 1205)],
+    ledges: [raiz(0, 250, 635)], //    el lomo musgoso sobre el túnel: paso a la repisa
+    climbs: [R(1790, -400, 80, 1205, { side: 1, shortcut: 'raiz-agua' })], // la raíz bajada
+    curtain: R(1045, 0, 355, 805), // el agua cae delante de Inti
     exits: [
       { side: 'left', from: 300, to: 860, room: '11', entry: 'este' },
       { side: 'top', from: 1660, to: 1920, room: '06', entry: 'raiz', shortcut: 'raiz-agua' },
     ],
-    entries: { oeste: { x: 150, y: 860 }, grava: { x: 800, y: 60 }, 'raiz-abajo': { x: 1780, y: 60 } },
-    knots: [{ shortcut: 'raiz-agua', x: 1700, y: 860 }],
+    entries: { oeste: { x: 150, y: 805 }, grava: { x: 800, y: 60 }, 'raiz-abajo': { x: 1780, y: 60 } },
+    knots: [{ shortcut: 'raiz-agua', x: 1700, y: 805 }],
     enemies: [aleteo(1500, 200, zona(1100, 1650, 100, 840))], // tras la cortina de agua
-    items: [planta('12-ortiga', 'Ortiga', 720, 580)],
-    breakables: [arbusto('12-arbusto', 'Chuquiragua', 260, 860)],
+    items: [planta('12-ortiga', 'Ortiga', 770, 457)],
+    breakables: [arbusto('12-arbusto', 'Chuquiragua', 260, 805)],
     labels: [
       { x: 1200, y: 300, text: 'Cortina de agua' },
       { x: 1700, y: 700, text: 'Raíz tras el agua' },
@@ -549,29 +547,42 @@ const ROOMS = {
     map: { col: 1, row: 4 },
     w: 3840,
     h: 1080,
+    // Bloques ajustados al arte del kit (capitulo1/sala_13): el sendero de barro a 815.
     solids: [
-      floor(0, 1920, 860, 1080),
-      floor(2080, 3840, 860, 1080),
-      R(900, 700, 300, 160),
-      R(1200, 560, 300, 300),
-      roca(1500, 1640, 710, 150), //  escalón para volver a subir a las rocas grandes
-      R(1920, 1040, 160, 40),
+      floor(0, 1829, 815, 1080),
+      floor(1981, 3840, 815, 1080),
+      R(1829, 1040, 152, 40),
+      R(0, -400, 110, 1215), //        la roca musgosa de la izquierda (se trepa por su cara)
     ],
-    water: [R(1920, 900, 160, 140)],
-    climbs: [edgeClimb(-1, 3840, 860)],
+    // Las rocas escalonadas están detrás del sendero (en el arte el barro pasa por delante): se
+    // pisan desde arriba y se atraviesan desde abajo.
+    ledges: [raiz(800, 1107, 624), raiz(1107, 1500, 520), raiz(1500, 1693, 660)],
+    water: [R(1829, 830, 152, 210)],
+    climbs: [R(110, -400, 70, 1215, { side: -1 })], // la cara derecha de la roca musgosa
     exits: [
       { side: 'top', from: 0, to: 260, room: '11', entry: 'hoyo' },
       { side: 'right', from: 300, to: 860, room: '14', entry: 'oeste' },
     ],
-    entries: { arriba: { x: 150, y: 60 }, este: { x: 3700, y: 860 } },
+    entries: { arriba: { x: 150, y: 60 }, este: { x: 3700, y: 815 } },
     enemies: [
-      sombra(550, 860, 300, 880),
-      rodador(1450, 560, -1, zona(300, 1500, 260, 880)), //   baja rodando de la roca grande
+      sombra(500, 815, 300, 780),
+      rodador(1400, 520, -1, zona(300, 1500, 220, 835)), //   baja rodando de la roca grande
       aleteo(1700, 300, zona(1250, 2050, 150, 820)),
-      { kind: 'sombra', boss: true, x: 3200, y: 860, zona: zona(2150, 3780, 500, 900) },
+      { kind: 'sombra', boss: true, x: 3200, y: 815, zona: zona(2150, 3780, 455, 855) },
     ],
-    arena: { trigger: 2250, walls: [R(2080, 300, 60, 560), R(3780, 300, 60, 560)] },
-    items: [comida('13-papa', 1350, 560), piedras('13-piedras', 1000, 700, 3)],
+    arena: {
+      trigger: 2250,
+      walls: [R(2080, 255, 60, 560), R(3780, 255, 60, 560)],
+      // Refuerzos de la Sombra vieja (su manada): al cerrarse la arena y cuando ya está herida
+      // (`herida`: le queda esa fracción de valor o menos).
+      refuerzos: [
+        { al: 'cierre', def: { kind: 'sombra', x: 2350, y: 815, zona: zona(2150, 3780, 455, 855) } },
+        { al: 'cierre', def: { kind: 'sombra', x: 3650, y: 815, zona: zona(2150, 3780, 455, 855) } },
+        { herida: 0.5, def: { kind: 'sombra', x: 2500, y: 815, zona: zona(2150, 3780, 455, 855) } },
+        { herida: 0.5, def: { kind: 'aleteo', x: 3000, y: 420, zona: zona(2150, 3780, 300, 820) } },
+      ],
+    },
+    items: [comida('13-papa', 1300, 520), piedras('13-piedras', 950, 624, 3)],
     labels: [
       { x: 1350, y: 460, text: 'Rocas grandes · menos luz' },
       { x: 2600, y: 700, text: 'Huellas enormes · barro removido' },
@@ -583,13 +594,15 @@ const ROOMS = {
     map: { col: 2, row: 4 },
     w: 3840,
     h: 1080,
-    solids: [floor(0, 900, 560, 1080), floor(900, 1100, 720, 1080), floor(1100, 3840, 860, 1080)],
+    // Bloques ajustados al arte del kit (capitulo1/sala_14): repisa, escalón y sendero pintados.
+    solids: [floor(0, 900, 578, 1080), floor(900, 1150, 700, 1080), floor(1150, 3840, 825, 1080)],
     exits: [
-      { side: 'left', from: 200, to: 560, room: '13', entry: 'este' },
-      { side: 'right', from: 300, to: 860, room: '15', entry: 'oeste', oneWay: true },
+      { side: 'left', from: 200, to: 578, room: '13', entry: 'este' },
+      { side: 'right', from: 300, to: 860, room: '15', entry: 'oeste' },
     ],
-    entries: { oeste: { x: 150, y: 560 } },
+    entries: { oeste: { x: 150, y: 578 }, este: { x: 3650, y: 825 } },
     event: 'bestia',
+    wayra: true, // R: llamar a Wayra (llega corriendo desde atrás; con R junto a ella, se monta)
     labels: [{ x: 450, y: 440, text: 'Repisa elevada: desde aquí se ve todo el recodo' }],
   },
   '15': {
@@ -597,9 +610,10 @@ const ROOMS = {
     map: { col: 3, row: 4 },
     w: 3840,
     h: 1080,
-    solids: [floor(0, 3840, 860, 1080), R(2000, 0, 1840, 300), R(2800, 0, 1040, 500)],
-    exits: [],
-    entries: { oeste: { x: 150, y: 860 } },
+    // Bloques ajustados al arte del kit (capitulo1/sala_15): el sendero de barro a 825.
+    solids: [floor(0, 3840, 825, 1080), R(2000, 0, 1840, 300), R(2800, 0, 1040, 500)],
+    exits: [{ side: 'left', from: 300, to: 860, room: '14', entry: 'este' }], // vuelve por el túnel
+    entries: { oeste: { x: 150, y: 825 } },
     event: 'fin',
     labels: [{ x: 1500, y: 700, text: 'Las paredes se acercan · el rastro fresco sigue →' }],
   },

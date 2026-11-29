@@ -52,17 +52,8 @@ export default class Enemies {
     save.packsCleared ??= [];
     this.group = scene.physics.add.group();
     scene.enemyGroup = this.group;
-    this.list = (level.enemies ?? [])
-      .filter((def) => !save.packsCleared.includes(def.pack))
-      .map((def) => {
-        const wolf = makeEnemy(scene, def, def.y ?? level.groundY).setDepth(PARALLAX_DEPTH.PLAYER - 0.4);
-        this.group.add(wolf);
-        // El grupo reinicia la gravedad del cuerpo: se le vuelve a poner a los que caminan.
-        if (!FLYING.has(def.kind)) wolf.body.setGravityY(2600);
-        wolf.onBite = (w) => hooks.onBite(w);
-        wolf.onFled = (w) => this.onFled(w);
-        return wolf;
-      });
+    this.groundY = level.groundY;
+    this.list = (level.enemies ?? []).filter((def) => !save.packsCleared.includes(def.pack)).map((def) => this.make(def));
     if (scene.solids) scene.physics.add.collider(this.group, scene.solids, null, (enemy) => !FLYING.has(enemy.def.kind));
 
     const on = (event, fn) => {
@@ -87,6 +78,41 @@ export default class Enemies {
     on('enemy-say', (s) => this.say(s));
   }
 
+  /** Crea un enemigo y lo suma al grupo (gravedad, mordida y huida conectadas). */
+  make(def) {
+    const scene = this.scene;
+    const wolf = makeEnemy(scene, def, def.y ?? this.groundY).setDepth(PARALLAX_DEPTH.PLAYER - 0.4);
+    this.group.add(wolf);
+    // El grupo reinicia la gravedad del cuerpo: se le vuelve a poner a los que caminan.
+    if (!FLYING.has(def.kind)) wolf.body.setGravityY(2600);
+    wolf.onBite = (w) => this.hooks.onBite(w);
+    wolf.onFled = (w) => this.onFled(w);
+    return wolf;
+  }
+
+  /**
+   * Refuerzos en plena pelea (la manada del jefe): aparecen con un humo oscuro y se suman a su
+   * manada (la arena no se abre hasta que huyen todos).
+   */
+  spawn(def) {
+    const wolf = this.make(def);
+    this.list.push(wolf);
+    const scene = this.scene;
+    const puff = scene.add.particles(wolf.x, (def.y ?? this.groundY) - 40, '__WHITE', {
+      speed: { min: 60, max: 220 },
+      scale: { start: 6, end: 0 },
+      alpha: { start: 0.55, end: 0 },
+      tint: 0x1c1430,
+      lifespan: 700,
+      emitting: false,
+    }).setDepth(wolf.depth + 1);
+    puff.explode(26);
+    scene.time.delayedCall(900, () => puff.destroy());
+    wolf.setAlpha(0);
+    scene.tweens.add({ targets: wolf, alpha: 1, duration: 500 });
+    return wolf;
+  }
+
   /** Los que están despiertos a menos de `rx` (y `ry` en alto) de x. */
   near(x, rx, ry = Infinity, y = null) {
     return this.list.filter((w) => w.awake && !w.fled && Math.abs(w.x - x) < rx && (y === null || Math.abs(w.body.center.y - y) < ry));
@@ -98,6 +124,7 @@ export default class Enemies {
   }
 
   onFled(wolf) {
+    this.scene.events.emit('sfx', wolf.def.boss ? 'rugido' : wolf.def.kind === 'sombra' ? 'aullido' : wolf.def.kind === 'aleteo' ? 'aleteo_herido' : 'rodador_herido');
     this.list = this.list.filter((w) => w !== wolf);
     wolf.destroy();
     const pack = wolf.def.pack;

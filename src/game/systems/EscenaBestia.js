@@ -8,13 +8,13 @@ import { setupArt, hasSet, setFrame, frameMetrics } from '../objects/spriteSets.
 // son personas: el jugador ve lo mismo que Inti.
 //
 // Cuadros: src/assets/personajes/bestia_roja/<animación>/ y
-// src/assets/personajes/dos_caminates/<caminante_agil|caminante_robusto_killa>/<animación>/.
+// src/assets/personajes/dos_caminantes/<caminante_agil|caminante_robusto_killa>/<animación>/.
 // La Bestia mira a la izquierda (hacia los caminantes): sus cuadros, que miran a la derecha, se
 // voltean.
 
 const BESTIA = 'bestia_roja';
-const AGIL = 'dos_caminates/caminante_agil';
-const ROBUSTO = 'dos_caminates/caminante_robusto_killa';
+const AGIL = 'dos_caminantes/caminante_agil';
+const ROBUSTO = 'dos_caminantes/caminante_robusto_killa';
 
 const BESTIA_ANIMS = {
   reposo: { fps: 4, repeat: -1 },

@@ -1,0 +1,213 @@
+{
+  "sala": "14 · Recodo de la Bestia",
+  "lienzo_arte": {
+    "ancho": 2170,
+    "alto": 725
+  },
+  "lienzo_juego": {
+    "ancho": 3840,
+    "alto": 1080
+  },
+  "origen": "arriba a la izquierda, Y hacia abajo",
+  "capas": [
+    {
+      "id": "fondo_registrado",
+      "archivo": "02_montaje_fiel/fondo_registrado.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2170,
+      "alto": 725,
+      "z": 0,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3840,
+      "alto_juego": 1080
+    },
+    {
+      "id": "repisas_y_sendero",
+      "archivo": "02_montaje_fiel/repisas_y_sendero.png",
+      "x": 0,
+      "y": 368,
+      "ancho": 2113,
+      "alto": 356,
+      "z": 10,
+      "x_juego": 0,
+      "y_juego": 548,
+      "ancho_juego": 3739,
+      "alto_juego": 531
+    },
+    {
+      "id": "interior_tunel_oeste",
+      "archivo": "02_montaje_fiel/interior_tunel_oeste.png",
+      "x": 0,
+      "y": 177,
+      "ancho": 186,
+      "alto": 231,
+      "z": 20,
+      "x_juego": 0,
+      "y_juego": 264,
+      "ancho_juego": 329,
+      "alto_juego": 344
+    },
+    {
+      "id": "interior_tunel_este",
+      "archivo": "02_montaje_fiel/interior_tunel_este.png",
+      "x": 1907,
+      "y": 289,
+      "ancho": 234,
+      "alto": 292,
+      "z": 20,
+      "x_juego": 3375,
+      "y_juego": 431,
+      "ancho_juego": 414,
+      "alto_juego": 434
+    },
+    {
+      "id": "garras_en_barro",
+      "archivo": "02_montaje_fiel/garras_en_barro.png",
+      "x": 778,
+      "y": 525,
+      "ancho": 996,
+      "alto": 71,
+      "z": 25,
+      "x_juego": 1377,
+      "y_juego": 782,
+      "ancho_juego": 1762,
+      "alto_juego": 106
+    },
+    {
+      "id": "siluetas",
+      "archivo": "02_montaje_fiel/siluetas.png",
+      "x": 0,
+      "y": 0,
+      "ancho": 2169,
+      "alto": 724,
+      "z": 55,
+      "x_juego": 0,
+      "y_juego": 0,
+      "ancho_juego": 3838,
+      "alto_juego": 1079
+    },
+    {
+      "id": "roca_frontal_este",
+      "archivo": "02_montaje_fiel/roca_frontal_este.png",
+      "x": 2097,
+      "y": 263,
+      "ancho": 72,
+      "alto": 416,
+      "z": 60,
+      "x_juego": 3711,
+      "y_juego": 392,
+      "ancho_juego": 127,
+      "alto_juego": 619
+    },
+    {
+      "id": "roca_frontal_oeste",
+      "archivo": "02_montaje_fiel/roca_frontal_oeste.png",
+      "x": 0,
+      "y": 350,
+      "ancho": 74,
+      "alto": 109,
+      "z": 60,
+      "x_juego": 0,
+      "y_juego": 521,
+      "ancho_juego": 131,
+      "alto_juego": 163
+    }
+  ],
+  "recursos_independientes": {
+    "bosque": {
+      "archivo": "03_recursos_independientes/bosque.png",
+      "ancho": 2169,
+      "alto": 725
+    },
+    "descenso": {
+      "archivo": "03_recursos_independientes/descenso.png",
+      "ancho": 2143,
+      "alto": 542
+    },
+    "huellas": {
+      "archivo": "03_recursos_independientes/huellas.png",
+      "ancho": 2057,
+      "alto": 241
+    },
+    "tunel": {
+      "archivo": "03_recursos_independientes/tunel.png",
+      "ancho": 1748,
+      "alto": 844
+    },
+    "roca_frontal": {
+      "archivo": "03_recursos_independientes/roca_frontal.png",
+      "ancho": 476,
+      "alto": 1774
+    },
+    "marco": {
+      "archivo": "03_recursos_independientes/marco.png",
+      "ancho": 2159,
+      "alto": 313
+    }
+  },
+  "juego": {
+    "parallax_montaje_fiel": 1,
+    "orden_inti": 45,
+    "orden_ocultador": 60,
+    "ocultadores_con_colision": false,
+    "pisadas_visuales_aprox": {
+      "repisa": {
+        "x": 493,
+        "y": 576
+      },
+      "escalon": {
+        "x": 1068,
+        "y": 693
+      },
+      "sendero": {
+        "x": 2418,
+        "y": 824
+      },
+      "umbral_oeste": {
+        "x": 65,
+        "y": 574
+      },
+      "umbral_este": {
+        "x": 3743,
+        "y": 814
+      }
+    }
+  },
+  "plano": {
+    "terreno": [
+      {
+        "x": 0,
+        "y": 560,
+        "ancho": 900,
+        "alto": 520
+      },
+      {
+        "x": 900,
+        "y": 720,
+        "ancho": 200,
+        "alto": 360
+      },
+      {
+        "x": 1100,
+        "y": 860,
+        "ancho": 2740,
+        "alto": 220
+      }
+    ],
+    "sala13": {
+      "x": 0,
+      "y": 200,
+      "ancho": 24,
+      "alto": 360
+    },
+    "sala15": {
+      "x": 3816,
+      "y": 300,
+      "ancho": 24,
+      "alto": 560,
+      "sin_retorno": true
+    }
+  }
+}

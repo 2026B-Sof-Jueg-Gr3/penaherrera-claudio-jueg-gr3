@@ -12,7 +12,7 @@
 // sala le falta una capa, sigue con bloques.
 
 const BASE = '../../../assets/niveles/capitulo1/';
-const FILES = import.meta.glob('../../../assets/niveles/capitulo1/**/*.png', { eager: true, query: '?url', import: 'default' });
+const FILES = import.meta.glob(['../../../assets/niveles/capitulo1/compartidas/*.png', '../../../assets/niveles/capitulo1/salas/*/*.png', '../../../assets/niveles/capitulo1/kit/*.png'], { eager: true, query: '?url', import: 'default' });
 const MONTAJES = import.meta.glob('../../../assets/niveles/capitulo1/salas/*/montaje.json', { eager: true, import: 'default' });
 
 /** Del camino del ZIP del autor al de la carpeta del juego. */
@@ -74,8 +74,8 @@ export function roomArt(id) {
 /** Carga las capas de la sala y todas las piezas del kit (las ya cargadas no se repiten). */
 export function preloadRoomArt(scene, id) {
   const art = roomArt(id);
-  if (!art) return;
-  for (const l of art.layers) if (!scene.textures.exists(l.key)) scene.load.image(l.key, url(l.key.slice(3) + '.png'));
+  // (Las piezas del kit se cargan siempre: las usan también las salas sin montaje, como la 01 y la 02.)
+  for (const l of art?.layers ?? []) if (!scene.textures.exists(l.key)) scene.load.image(l.key, url(l.key.slice(3) + '.png'));
   for (const path of Object.keys(FILES)) {
     const rel = path.slice(BASE.length);
     if (!rel.startsWith('kit/')) continue;
