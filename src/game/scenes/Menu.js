@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import Sonido from '../systems/Sonido.js';
 import { addMusicButton } from '../ui/botonMusica.js';
+import { AUTOR, APOYO_IA, SONIDO, HERRAMIENTAS } from '../data/creditos.js';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, TEXT_SIZE } from '../config/scale.js';
 import { MENU_BINDINGS } from '../config/controls.js';
@@ -43,16 +44,18 @@ const HINTS = {
   [DEVICE.GAMEPAD]: { menu: 'Stick  Elegir      Ⓐ  Confirmar', credits: 'Ⓑ  Volver' },
 };
 
+// Los créditos salen de data/creditos.js (los mismos que al final del juego).
 const CREDITS_TEXT = [
-  'Creación, guion y diseño',
-  'Claudio Peñaherrera',
+  AUTOR.rol,
+  AUTOR.nombre,
   '',
-  'Motor: Phaser 3.90.0 (licencia MIT)',
-  'Tipografía: Alegreya y Alegreya SC,',
-  'de Juan Pablo del Peral, Huerta Tipográfica',
-  '(SIL Open Font License)',
+  APOYO_IA.rol,
+  APOYO_IA.nombre,
   '',
-  'Periodo académico 2026-B',
+  'Música y efectos de sonido',
+  ...SONIDO.map((c) => `${c.tipo}: ${c.obra} — ${c.autor}`),
+  '',
+  ...HERRAMIENTAS,
 ].join('\n');
 
 export default class Menu extends Phaser.Scene {
@@ -274,12 +277,17 @@ export default class Menu extends Phaser.Scene {
         .setOrigin(0.5)
         .setShadow(0, 3, CSS.INK, 8, true, true),
     );
-    group.add(
-      this.add
-        .text(COLUMN_X, 690, CREDITS_TEXT, textStyle({ fontSize: '32px', color: CSS.CREAM, align: 'center', lineSpacing: 4 }))
-        .setOrigin(0.5)
-        .setShadow(0, 2, CSS.INK, 6, true, true),
-    );
+    // (Largo: letra más chica, con ajuste de línea, desde arriba, sobre un panel oscuro que lo
+    // separa de la ilustración.)
+    const text = this.add
+      .text(COLUMN_X, 520, CREDITS_TEXT, textStyle({ fontSize: '22px', color: CSS.CREAM, align: 'center', lineSpacing: 3, wordWrap: { width: 1180 } }))
+      .setOrigin(0.5, 0)
+      .setShadow(0, 2, CSS.INK, 6, true, true);
+    const panel = this.add.graphics();
+    panel.fillStyle(COLOR.INK, 0.62).fillRoundedRect(COLUMN_X - 640, 500, 1280, text.height + 40, 14);
+    panel.lineStyle(1, COLOR.GOLD ?? 0xc9a46a, 0.35).strokeRoundedRect(COLUMN_X - 640, 500, 1280, text.height + 40, 14);
+    group.add(panel);
+    group.add(text);
     return group;
   }
 

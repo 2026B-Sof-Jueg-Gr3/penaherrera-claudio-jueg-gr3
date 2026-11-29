@@ -19,6 +19,7 @@ import GameOver from './scenes/GameOver.js';
 import Bag from './scenes/Bag.js';
 import Talk from './scenes/Talk.js';
 import Quebrada from './scenes/Quebrada.js';
+import Creditos from './scenes/Creditos.js';
 import Sonido from './systems/Sonido.js';
 
 // Configuración del juego (estetica.md §1, flujo.md §1).
@@ -44,7 +45,7 @@ const config = {
     default: 'arcade',
     arcade: { gravity: { x: 0, y: 0 }, fps: 60, debug: false },
   },
-  scene: [Preload, Menu, Controls, Intro, Game, UI, Bag, Talk, GameOver, Quebrada],
+  scene: [Preload, Menu, Controls, Intro, Game, UI, Bag, Talk, GameOver, Quebrada, Creditos],
 };
 
 const game = new Phaser.Game(config);

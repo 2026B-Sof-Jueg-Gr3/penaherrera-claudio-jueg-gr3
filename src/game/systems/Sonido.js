@@ -107,6 +107,18 @@ class SonidoAndino {
     // Los volúmenes los maneja el kit de audio del autor (src/game/ui/kitAudio): general, música y
     // efectos (0–100), silenciar y restablecer; se guardan en localStorage ('guagua.audio.v1').
     this.kit = new GameAudio('guagua.audio.v1');
+    // Valores iniciales del autor: música 80 %, efectos 40 % (también al «Restablecer»). Se
+    // aplican una vez a quien ya tenía ajustes guardados de antes.
+    this.kit.defaults = { ...this.kit.defaults, music: 80, sfx: 40 };
+    try {
+      if (!window.localStorage.getItem('guagua.audio.iniciales.v2')) {
+        Object.assign(this.kit.state, { music: 80, sfx: 40 });
+        window.localStorage.setItem('guagua.audio.v1', JSON.stringify(this.kit.state));
+        window.localStorage.setItem('guagua.audio.iniciales.v2', '1');
+      }
+    } catch {
+      /* sin almacenamiento */
+    }
     this.estado = null;
     this.pendiente = undefined;
     this.intensidad = 0;
@@ -137,7 +149,11 @@ class SonidoAndino {
     this.bus = {};
     this.bus.master = gain(0.8, limiter);
     this.bus.duck = gain(1, this.bus.master); //   el agachado, aparte del volumen del jugador
-    this.bus.musica = gain(1, this.bus.duck);
+    // Música (volumen del jugador, del kit) → fundido (cambios de estado) → agachado → master.
+    // (El fundido antes se hacía sobre el bus de música y lo dejaba en 1: tras silenciar, al
+    // cambiar de pantalla la música volvía a sonar.)
+    this.bus.fundido = gain(1, this.bus.duck);
+    this.bus.musica = gain(1, this.bus.fundido);
     this.bus.efectos = gain(1, this.bus.master);
     this.bus.ambiente = gain(1, this.bus.master);
     this.bus.interfaz = gain(1, this.bus.master);
@@ -541,7 +557,7 @@ class SonidoAndino {
   scheduleBar(t) {
     if (this.pendiente !== undefined) {
       // Fundido: la música baja, cambia y vuelve a subir.
-      const g = this.bus.musica.gain;
+      const g = this.bus.fundido.gain;
       g.cancelScheduledValues(t);
       g.setTargetAtTime(0.0001, Math.max(this.ctx.currentTime, t - 0.4), 0.12);
       g.setTargetAtTime(1, t + 0.05, 0.3);

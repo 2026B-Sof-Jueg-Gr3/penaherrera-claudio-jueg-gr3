@@ -22,13 +22,16 @@ export default class Preload extends Phaser.Scene {
 
   preload() {
     this.createProgressBar();
-    this.load.image('menu-fondo', 'assets/images/provisional/menu-fondo.png');
+    // El juego vive en /jugar/: subir un nivel conserva la ruta en local y en GitHub Pages.
+    const menuFondo = new URL('../assets/images/provisional/menu-fondo.png', window.location.href).href;
+    this.load.image('menu-fondo', menuFondo);
   }
 
   async create() {
     // Phaser dibuja los textos en un canvas: si la fuente no está lista, saldría Georgia.
     try {
-      await Promise.all(FONTS_TO_WAIT.map((font) => document.fonts.load(font)));
+      // (Con tope de 3 s: si una fuente no termina de cargar, el juego no se queda en «Cargando…».)
+      await Promise.race([Promise.all(FONTS_TO_WAIT.map((font) => document.fonts.load(font))), new Promise((r) => setTimeout(r, 3000))]);
     } catch {
       // Sin fuentes el juego sigue funcionando con la tipografía de respaldo.
     }

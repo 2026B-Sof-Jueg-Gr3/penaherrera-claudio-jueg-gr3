@@ -1,4 +1,8 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   // Rutas relativas: el juego compilado funciona en cualquier carpeta o hosting estático.
@@ -14,6 +18,11 @@ export default defineConfig({
     // Phaser ocupa ~1.2 MB por sí solo; se separa para que el aviso de tamaño no tape errores reales.
     chunkSizeWarningLimit: 1600,
     rollupOptions: {
+      // La raíz publica la landing y /jugar/ conserva el videojuego completo.
+      input: {
+        landing: resolve(projectRoot, 'index.html'),
+        jugar: resolve(projectRoot, 'jugar/index.html'),
+      },
       output: { manualChunks: { phaser: ['phaser'] } },
     },
   },

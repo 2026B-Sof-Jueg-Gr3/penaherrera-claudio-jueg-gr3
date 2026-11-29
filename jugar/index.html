@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Juega GUAGUA, una aventura narrativa de plataformas en el páramo ecuatoriano." />
+    <meta name="theme-color" content="#151321" />
+    <link rel="icon" type="image/png" href="/src/assets/landing/logo-guagua.png" />
+    <title>Jugar GUAGUA</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a14; }
+      /* Detrás del juego: una captura del páramo, desenfocada y oscura (se ve en las franjas a los
+         lados cuando la ventana no es 16:9) y una viñeta; el juego queda como un cuadro iluminado. */
+      body::before {
+        content: ''; position: fixed; inset: -40px; z-index: 0;
+        background: url('/src/assets/landing/capturas/c1_sala_11.webp') center / cover no-repeat;
+        filter: blur(28px) brightness(.32) saturate(1.2);
+      }
+      body::after {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 4, 12, .85) 100%);
+      }
+      #game { position: relative; z-index: 1; width: 100%; height: 100%; }
+      /* Marco dorado sutil alrededor del lienzo del juego. */
+      #game canvas { box-shadow: 0 0 0 1px rgba(242, 184, 90, .35), 0 0 60px rgba(0, 0, 0, .7); }
+      #game .audio-menu { top: 14%; right: 2%; }
+      .back-to-site {
+        position: fixed; z-index: 10000; left: 1rem; top: 1rem; display: inline-flex; align-items: center; gap: .55rem;
+        padding: .5rem .9rem .5rem .6rem; color: #f2e5c5; text-decoration: none; letter-spacing: .06em;
+        font: 700 .82rem/1 Georgia, serif;
+        background: linear-gradient(180deg, rgba(32, 27, 53, .92), rgba(16, 13, 31, .92));
+        border: 1px solid rgba(242, 184, 90, .6); border-radius: 3px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 244, 220, .12);
+        opacity: .78; transition: opacity .25s ease, border-color .25s ease;
+      }
+      .back-to-site img { height: 18px; width: auto; }
+      .back-to-site:hover { opacity: 1; border-color: #f2b85a; }
+      .back-to-site:focus-visible { opacity: 1; outline: 3px solid #f2b85a; outline-offset: 3px; }
+      @media (max-width: 600px) { .back-to-site span { display: none; } }
+    </style>
+  </head>
+  <body>
+    <a class="back-to-site" href="../" aria-label="Volver al sitio de GUAGUA">← <img src="/src/assets/landing/logo-guagua.png" alt="" /><span>Sitio</span></a>
+    <div id="game"></div>
+    <script type="module" src="/src/game/main.js"></script>
+  </body>
+</html>

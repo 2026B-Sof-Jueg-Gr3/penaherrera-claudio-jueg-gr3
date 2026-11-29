@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import Sonido from '../systems/Sonido.js';
+import GuiaObjetivo from '../systems/GuiaObjetivo.js';
 import { COLOR, CSS } from '../config/palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, TEXT_SIZE } from '../config/scale.js';
 import { MENU_BINDINGS, PLAYER_BINDINGS } from '../config/controls.js';
@@ -76,6 +77,8 @@ export default class Game extends Phaser.Scene {
 
     this.createWorld();
     this.journey = new Journey(this, this.startData); // Fase 5: recoger, fogatas, supervivencia…
+    // Triángulo que señala dónde ir y qué hacer en la tarea pendiente (systems/GuiaObjetivo.js).
+    this.guia = new GuiaObjetivo(this);
     this.lighting.refresh(); // los objetos del viaje también se tiñen con la hora
     if (this.debug?.x) this.player.body.reset(this.debug.x, this.levelData.groundY - 1);
     this.createHud();
@@ -557,6 +560,7 @@ export default class Game extends Phaser.Scene {
 
   update(_time, delta) {
     if (!this.paused) this.journey?.update(Math.min(delta, 50) / 1000);
+    this.guia?.update(Math.min(delta, 50) / 1000);
     if (this.busy) return;
 
     if (!this.paused) {

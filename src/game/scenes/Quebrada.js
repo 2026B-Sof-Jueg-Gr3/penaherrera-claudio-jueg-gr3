@@ -136,7 +136,9 @@ export default class Quebrada extends Phaser.Scene {
     // Sonido: los eventos del juego, la música (peligro si la arena está cerrada) y el ambiente.
     Sonido.attach(this);
     // La sala 14 tiene su propia música («Cambio de Sonido Sala 14»); las demás, la de ambiente.
-    this.musicaSala = this.roomId === '14' ? 'sala14' : 'explora';
+    // Desde que se llega a la 14, su música sigue toda la partida (15 y de vuelta a otras salas).
+    if (this.roomId === '14') this.state.musica14 = true;
+    this.musicaSala = this.state.musica14 ? 'sala14' : 'explora';
     Sonido.musica(this.musicaSala);
     Sonido.ambiente({ viento: room.map.row <= 1 ? 0.8 : 0.45, agua: room.water?.length || room.curtain ? 1 : 0 });
     this.dropTime = 0;
@@ -1660,11 +1662,17 @@ export default class Quebrada extends Phaser.Scene {
     }
     if (this.room.event === 'fin' && !this.finished && p.x > 3400) {
       this.finished = true;
-      this.toast('Fin del capítulo 1 · prueba de salas. «Yana… vamos a buscar a la Bestia.»', 4000);
+      this.toast('«Yana… vamos a buscar a la Bestia.»', 3200);
       this.player.setEnabled(false);
-      this.time.delayedCall(4200, () => {
-        this.cameras.main.fadeOut(600, 0, 0, 0);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Menu'));
+      this.wayra?.setEnabled?.(false);
+      saveState(this.state);
+      // Fin de la beta: los créditos, como en el cine (escena Creditos).
+      this.time.delayedCall(3400, () => {
+        this.cameras.main.fadeOut(1400, 0, 0, 0);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+          this.scene.stop('UI');
+          this.scene.start('Creditos');
+        });
       });
     }
   }

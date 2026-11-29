@@ -16,3 +16,11 @@ Thumbs.db
 docs/
 GUAGUA_DIRECCION_ARTISTICA.md
 fuentes_arte/
+
+# Salidas del generador del GDD (scripts/generar_gdd_pdf.py): vistas previas y el PDF.
+# El PDF que publica la web está en public/.
+tmp/
+output/
+
+# Configuración local de la skill de diseño (impeccable).
+.impeccable/
