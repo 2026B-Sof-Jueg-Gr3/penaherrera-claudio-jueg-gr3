@@ -511,6 +511,69 @@ blockquote { margin: 2rem 0 0; padding-top: 1.4rem; border-top: 1px solid rgba(2
 .site-footer nav { display: flex; gap: 1.3rem; }
 .site-footer a:hover { color: var(--fire); }
 
+/* Botón grande de JUGAR (portada y cierre). */
+.button-giant { gap: .7rem; min-height: 64px; padding: 1.1rem 2.6rem; font-size: 1.35rem; letter-spacing: .12em; text-transform: uppercase; animation: giant-glow 2.8s ease-in-out infinite; }
+.button-giant svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+@keyframes giant-glow { 0%, 100% { box-shadow: 0 14px 34px rgba(242, 184, 90, .25); } 50% { box-shadow: 0 0 0 6px rgba(242, 184, 90, .14), 0 18px 48px rgba(242, 184, 90, .42); } }
+.hero-note a { color: var(--fire); }
+
+.section-kicker { margin: 0 0 1rem; color: var(--fire); font-family: 'Alegreya SC', Georgia, serif; font-weight: 700; letter-spacing: .14em; font-size: .95rem; text-transform: uppercase; }
+
+/* Misión 1 · El alma del juego. */
+.soul-section { padding-block: clamp(6rem, 10vw, 9rem); background: linear-gradient(#151321, #100e1d); }
+.logline { position: relative; margin: 2.2rem 0 0; padding: clamp(1.8rem, 4vw, 3rem) clamp(1.5rem, 5vw, 4rem); border: 1px solid rgba(242, 184, 90, .35); background: radial-gradient(circle at 12% 0%, rgba(73, 61, 120, .35), transparent 60%), rgba(21, 19, 33, .7); }
+.logline::before { content: '“'; position: absolute; top: -.35em; left: .3em; color: var(--fire); font-size: 6rem; line-height: 1; }
+.logline p { margin: 0; color: #fff8e8; font-size: clamp(1.35rem, 2.6vw, 2.05rem); font-style: italic; line-height: 1.35; }
+.soul-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); margin-top: clamp(3rem, 6vw, 5rem); align-items: start; }
+.soul-copy h3 { margin-top: 0; font-size: clamp(2rem, 3.4vw, 2.8rem); }
+.soul-copy p { color: var(--paper-dim); }
+.soul-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; background: rgba(242, 229, 197, .13); }
+.soul-cards li { padding: 1.5rem; background: #151321; }
+.soul-cards span { display: block; margin-bottom: .5rem; color: var(--fire); font-family: 'Alegreya SC', Georgia, serif; font-weight: 700; font-size: 1.15rem; }
+.soul-cards p { margin: 0; color: var(--paper-dim); }
+.soul-cards b { color: var(--paper); }
+
+/* Misión 2 · Las reglas del mundo real. */
+.rules-section { padding-block: clamp(6rem, 10vw, 9rem); background: linear-gradient(#0e0c19, #151321); }
+.rules-section h2 { margin-top: 0; }
+.rating-card { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin-top: 2.5rem; padding: clamp(1.5rem, 4vw, 2.8rem); border: 1px solid var(--line); background: rgba(21, 19, 33, .6); }
+.rating-badge { display: grid; place-items: center; align-content: center; width: 168px; aspect-ratio: 3 / 4; border: 4px solid var(--paper); background: var(--ink); box-shadow: 0 0 0 4px var(--ink), 0 0 0 6px var(--fire); text-align: center; }
+.rating-age { color: var(--fire); font: 700 4.2rem/1 'Alegreya SC', Georgia, serif; }
+.rating-label { margin-top: .4rem; padding: .3rem .5rem; color: var(--ink); background: var(--paper); font: 700 .82rem/1.15 'Alegreya SC', Georgia, serif; letter-spacing: .05em; }
+.rating-copy h3 { margin: 0 0 .6rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.rating-tags { margin: 1rem 0 0; padding-left: 1.1rem; color: var(--paper-dim); }
+.rating-tags li { margin-bottom: .45rem; }
+.rating-tags b { color: var(--paper); }
+.ethics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; }
+.ethics-grid > div { padding: 1.4rem; border-top: 2px solid var(--fire); background: rgba(21, 19, 33, .5); }
+.ethics-grid h3 { margin: 0 0 .4rem; font-size: 1.35rem; }
+.ethics-grid p { margin: 0; color: var(--paper-dim); }
+.honor-wall { margin-top: clamp(3.5rem, 7vw, 5.5rem); padding: clamp(1.6rem, 4vw, 3rem); border: 1px solid rgba(242, 184, 90, .3); background: radial-gradient(circle at 50% 0%, rgba(242, 184, 90, .08), transparent 60%), #120f22; }
+.honor-wall h3 { margin: 0; text-align: center; font-size: clamp(2rem, 3.6vw, 2.9rem); }
+.honor-wall h4 { margin: 2.5rem 0 .4rem; color: var(--fire); font: 700 1.25rem 'Alegreya SC', Georgia, serif; letter-spacing: .06em; }
+.honor-lead { margin: .4rem 0 2rem; text-align: center; color: var(--mist); font-style: italic; }
+.honor-note { margin: 0 0 1.2rem; color: var(--mist); font-size: .95rem; }
+.honor-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.honor-list li { display: grid; gap: .2rem; padding: 1.1rem 1.2rem; border-left: 2px solid var(--violet); background: rgba(32, 27, 53, .55); }
+.honor-list span { color: var(--mist); font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+.honor-list b { color: var(--paper); font-size: 1.15rem; }
+.honor-list em { color: var(--paper-dim); font-size: .92rem; }
+.honor-music li { border-left-color: var(--flower); }
+
+@media (max-width: 900px) {
+  .soul-grid { grid-template-columns: 1fr; }
+  .ethics-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .soul-cards { grid-template-columns: 1fr; }
+  .rating-card { grid-template-columns: 1fr; justify-items: center; text-align: left; }
+  .rating-badge { width: 140px; }
+  .button-giant { font-size: 1.15rem; padding-inline: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-giant { animation: none; }
+}
+
 .reveal { opacity: 1; transform: none; }
 .reveal.is-pending { opacity: 0; transform: translateY(28px); filter: blur(4px); }
 .reveal.is-visible { opacity: 1; transform: none; filter: none; transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1), filter .8s ease; }

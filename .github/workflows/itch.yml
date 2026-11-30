@@ -1,0 +1,72 @@
+# Publica GUAGUA en itch.io cada vez que se sube algo a main (CI/CD con Butler).
+#
+# GitHub instala las dependencias, compila el juego con Vite, prepara la carpeta para itch.io
+# (scripts/preparar-itch.mjs: la raíz entra directo al juego) y la sube con Butler, la
+# herramienta oficial de itch.io, al canal «html5» de https://claudio-penaherrera.itch.io/guagua.
+# Butler solo sube lo que cambió, así que las actualizaciones tardan poco.
+#
+# Requisito, una sola vez:
+#   1. En itch.io: Settings → API keys → Generate new API key.
+#   2. En GitHub: Settings → Secrets and variables → Actions → New repository secret,
+#      nombre BUTLER_API_KEY y como valor la clave del paso 1.
+# Sin ese secreto, el trabajo se salta (no falla) y la web de GitHub Pages sigue publicándose.
+
+name: Publicar en itch.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # también se puede lanzar a mano desde la pestaña Actions
+
+concurrency:
+  group: itch
+  cancel-in-progress: true
+
+env:
+  ITCH_USER: claudio-penaherrera
+  ITCH_GAME: guagua
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar la clave de itch.io
+        id: clave
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -n "$BUTLER_API_KEY" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; else echo "::notice::Falta el secreto BUTLER_API_KEY: no se publica en itch.io."; fi
+
+      - name: Descargar el código
+        if: steps.clave.outputs.hay == 'si'
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        if: steps.clave.outputs.hay == 'si'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        if: steps.clave.outputs.hay == 'si'
+        run: npm ci
+
+      - name: Compilar el juego
+        if: steps.clave.outputs.hay == 'si'
+        run: npm run build
+
+      - name: Preparar la carpeta para itch.io
+        if: steps.clave.outputs.hay == 'si'
+        run: node scripts/preparar-itch.mjs
+
+      - name: Subir a itch.io con Butler
+        if: steps.clave.outputs.hay == 'si'
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
+          CHANNEL: html5
+          ITCH_GAME: ${{ env.ITCH_GAME }}
+          ITCH_USER: ${{ env.ITCH_USER }}
+          PACKAGE: itch_build
+          VERSION: ${{ github.sha }}

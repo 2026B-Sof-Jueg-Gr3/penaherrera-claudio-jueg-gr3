@@ -24,3 +24,5 @@ output/
 
 # Configuración local de la skill de diseño (impeccable).
 .impeccable/
+itch/
+itch_build/
